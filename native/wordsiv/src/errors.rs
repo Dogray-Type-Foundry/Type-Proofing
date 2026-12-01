@@ -6,6 +6,7 @@ pub enum WordsivError {
     VocabEmpty(String),
     VocabFormat(String),
     Value(String),
+    Key(String),
 }
 
 impl fmt::Display for WordsivError {
@@ -15,6 +16,7 @@ impl fmt::Display for WordsivError {
             Self::VocabEmpty(msg) => write!(f, "VocabEmptyError: {}", msg),
             Self::VocabFormat(msg) => write!(f, "VocabFormatError: {}", msg),
             Self::Value(msg) => write!(f, "ValueError: {}", msg),
+            Self::Key(msg) => write!(f, "KeyError: {}", msg),
         }
     }
 }

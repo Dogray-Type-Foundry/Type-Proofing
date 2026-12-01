@@ -92,7 +92,7 @@ struct CustomTextProofHandler: ProofHandler {
             switch params.direction {
             case "ltr": direction = .ltr
             case "rtl": direction = .rtl
-            default: direction = .ltr
+            default: direction = .following(customText)     // "auto" follows the script
             }
 
             drawContent(

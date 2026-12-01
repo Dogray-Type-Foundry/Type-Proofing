@@ -31,8 +31,6 @@ struct CharacterCategories {
     var ar: String = ""
     var fa: String = ""
     var arabTyped: String = ""
-    var arfaDualJoin: String = ""
-    var arfaRightJoin: String = ""
 
     func resolveCharacterSet(forKey key: String) -> String {
         switch key {
@@ -150,6 +148,10 @@ struct ProofParams {
     let biasStrength: Double
     let wordsPerSentence: Int
     let sentencesPerParagraph: Int
+    /// Arabic/Farsi Structured Text: words per positional form (0 = the
+    /// generator's own default) and which forms to include.
+    let wordsPerForm: Int
+    let positionalForms: [String]
 }
 
 protocol ProofHandler {
@@ -231,6 +233,10 @@ extension ProofHandler {
         let biasStrength = settingsValue(makeSettingsKey("biasStrength"), default: 0.0, from: settings) as Double
         let wordsPerSentence = settingsValue(makeSettingsKey("wordsPerSentence"), default: 15, from: settings) as Int
         let sentencesPerParagraph = settingsValue(makeSettingsKey("sentencesPerParagraph"), default: 4, from: settings) as Int
+        let wordsPerForm = settingsValue(makeSettingsKey("wordsPerForm"), default: 0, from: settings) as Int
+        let positionalForms = ["init", "medi", "fina"].filter {
+            settingsValue(makeSettingsKey("form", $0), default: true, from: settings) as Bool
+        }
 
         let prefix = "otf_\(proofKey)_"
         var features: [String: Bool] = [:]
@@ -267,7 +273,9 @@ extension ProofHandler {
             biasChars: biasChars,
             biasStrength: biasStrength,
             wordsPerSentence: wordsPerSentence,
-            sentencesPerParagraph: sentencesPerParagraph
+            sentencesPerParagraph: sentencesPerParagraph,
+            wordsPerForm: wordsPerForm,
+            positionalForms: positionalForms
         )
     }
 

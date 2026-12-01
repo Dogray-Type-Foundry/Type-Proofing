@@ -4,6 +4,13 @@ import Foundation
 
 enum TextDirection {
     case ltr, rtl
+
+    /// The direction a text reads in: right to left when its first letter is
+    /// Arabic or Hebrew script.
+    static func following(_ text: String) -> TextDirection {
+        guard let first = text.unicodeScalars.first(where: { $0.properties.isAlphabetic }) else { return .ltr }
+        return (0x0590...0x08FF).contains(first.value) || (0xFB1D...0xFEFC).contains(first.value) ? .rtl : .ltr
+    }
 }
 
 struct PageLayout {

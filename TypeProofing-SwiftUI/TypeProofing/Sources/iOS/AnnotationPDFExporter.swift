@@ -10,14 +10,17 @@ import UniformTypeIdentifiers
 /// never modified.
 struct AnnotatedProofExport: Transferable {
     let sourcePath: String
-    let annotations: [UUID: SectionAnnotations]
+    /// Read when the export actually runs: the share button isn't rebuilt
+    /// per stroke, so a snapshot taken at build time would be stale.
+    let store: AnnotationStore
     let sections: [ProofSection]
 
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .pdf) { export in
+            let annotations = await export.store.sections
             let url = try AnnotationPDFExporter.bake(
                 source: URL(fileURLWithPath: export.sourcePath),
-                annotations: export.annotations,
+                annotations: annotations,
                 sections: export.sections
             )
             return SentTransferredFile(url, allowAccessingOriginalFile: true)

@@ -127,6 +127,8 @@ struct NativeProofOrchestrator {
 
                 for axisValues in fontData.axisCombinations {
                     if isCancelled() { break }
+                    if hidesStyle(baseType: option.baseType, proofKey: proofKey, fontPath: fontData.fontPath,
+                                  axisValues: axisValues, settings: config.proofSettings) { continue }
 
                     let proofContext = ProofContext(
                         fullCharacterSet: fontData.charset,
@@ -218,6 +220,8 @@ struct NativeProofOrchestrator {
 
             for axisValues in axisCombinations {
                 if isCancelled() { break }
+                if hidesStyle(baseType: config.targetProofBaseType, proofKey: proofKey, fontPath: fontPath,
+                              axisValues: axisValues, settings: config.proofSettings) { continue }
 
                 let proofContext = ProofContext(
                     fullCharacterSet: charset,
@@ -292,6 +296,15 @@ struct NativeProofOrchestrator {
     }
 
     // MARK: - Helpers
+
+    /// Custom Text can leave styles out (its Fonts & Styles list). "Generate
+    /// once" sets the text a single time in a chosen font, whatever the list.
+    private static func hidesStyle(baseType: String, proofKey: String, fontPath: String,
+                                   axisValues: [String: Double], settings: [String: Any]) -> Bool {
+        guard baseType == "custom_text", settings["\(proofKey)_generateOnce"] as? Bool != true else { return false }
+        let key = stableStyleKey(fontPath: fontPath, coordinates: axisValues.isEmpty ? nil : axisValues)
+        return settings["\(proofKey)_style_\(key)"] as? Bool == false
+    }
 
     private static func buildAxisCombinations(config: ProofConfig, fontPath: String) -> [[String: Double]] {
         guard let axisValues = config.axisValuesByFont[fontPath], !axisValues.isEmpty else {

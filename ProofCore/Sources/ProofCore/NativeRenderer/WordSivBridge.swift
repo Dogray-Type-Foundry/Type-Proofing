@@ -23,6 +23,11 @@ public final class WordSivBridge {
         }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }()
 
+    /// The vocabularies an Arabic generated-text proof can be set in.
+    public static let arabicScriptVocabs: [VocabEntry] = availableVocabs.filter {
+        TextGeneration.arabicScriptVocabs.contains($0.key)
+    }
+
     init(seed: UInt64 = 987654) {
         handle = wsv_create(seed)
     }

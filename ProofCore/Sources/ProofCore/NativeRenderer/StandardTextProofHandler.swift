@@ -56,14 +56,33 @@ struct StandardTextProofHandler: ProofHandler {
             )
         } else if let injectKey = config.injectTextKey,
                   let injected = PremadeTexts.resolveInjectText(forKey: injectKey) {
-            textContent = injected
+            // The premade text is a default the user can edit; empty means
+            // "use the built-in one".
+            let edited = settingsValue(makeSettingsKey("customText"), default: "", from: context.proofSettings) as String
+            textContent = edited.isEmpty ? injected : edited
+        } else if config.arabicTable == "marks" {
+            let farsiOnly = context.cat.fa.filter { !context.cat.ar.contains($0) }
+            textContent = ArabicTables.markCombinations(
+                letters: context.cat.ar + farsiOnly, arabTyped: context.cat.arabTyped)
+        } else if config.arabicTable == "ligatures" {
+            textContent = ArabicTables.ligatures(fullCharacterSet: context.fullCharacterSet)
         } else {
+            // An Arabic generated-text proof can be set in any Arabic-script
+            // vocabulary: its language picker stores generativeLanguage, which
+            // stays at the Latin default until a language is picked.
+            var language = config.language
+            var letters = characterSet
+            if config.language != nil, params.generativeLanguage != config.language,
+               TextGeneration.arabicScriptVocabs.contains(params.generativeLanguage) {
+                language = params.generativeLanguage
+                letters = ArabicTables.alphabet(for: params.generativeLanguage, cat: context.cat)
+            }
             textContent = TextGeneration.generateTextProofString(
-                characterSet: characterSet,
+                characterSet: letters,
                 params: params,
                 context: context,
                 forceWordsiv: config.forceWordsiv,
-                language: config.language,
+                language: language,
                 hoeflerStyle: config.hoeflerStyle
             )
         }
@@ -133,7 +152,11 @@ struct StandardTextProofHandler: ProofHandler {
         switch params.direction {
         case "ltr": direction = .ltr
         case "rtl": direction = .rtl
-        default: direction = (config.language == "ar" || config.language == "fa") ? .rtl : .ltr
+        // Text generated from an Arabic/Farsi vocabulary by a proof with no
+        // fixed language (Auto-Generated Text) still has to start in the
+        // right-hand column.
+        default: direction = (config.language == "ar" || config.language == "fa")
+            ? .rtl : .following(textContent)
         }
         let sectionName = "\(proofName) - \(Int(params.fontSize))pt"
 

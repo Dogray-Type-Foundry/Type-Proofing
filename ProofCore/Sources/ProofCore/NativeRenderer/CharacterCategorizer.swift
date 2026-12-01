@@ -14,17 +14,19 @@ struct CharacterCategorizer {
         var uniLuBase = "", uniLlBase = ""
         var accented = ""
         var ar = "", fa = ""
-        var arabTyped = "", arfaDualJoin = "", arfaRightJoin = ""
+        var arabTyped = ""
 
         let arTemplate = Set("ءاأإآٱبتثجچحخدذرزسشصضطظعغفڤقكلمنهةوؤىيﻻ")
         let faTemplate = Set("اآبپتثجچحخدذرزژسشصضطظعغفقکگلمنهویﻻ")
-        let dualJoinSet = Set("بپتثجچحخسصضطظعغفڤقكکگلمنهہھيئی")
-        let rightJoinSet = Set("اأإآٱدذرزژوﻻ")
         let upperSet = Set(upperTemplate)
         let lowerSet = Set(lowerTemplate)
 
-        for char in charset {
-            let scalar = char.unicodeScalars.first!
+        // By scalar, not by Character: a combining mark in the charset would
+        // otherwise fuse with the code point before it into one grapheme and
+        // take that character out of every category (Arabic yeh, U+064A,
+        // sits right before the harakat).
+        for scalar in charset.unicodeScalars {
+            let char = Character(scalar)
             let category = scalar.properties.generalCategory
 
             switch category {
@@ -59,8 +61,6 @@ struct CharacterCategorizer {
             if isArabicScript(scalar) {
                 arabTyped.append(char)
             }
-            if dualJoinSet.contains(char) { arfaDualJoin.append(char) }
-            if rightJoinSet.contains(char) { arfaRightJoin.append(char) }
         }
 
         return CharacterCategories(
@@ -75,9 +75,7 @@ struct CharacterCategorizer {
             lowercaseOnly: uniLu.isEmpty,
             accentedPlus: accented,
             ar: ar, fa: fa,
-            arabTyped: arabTyped,
-            arfaDualJoin: arfaDualJoin,
-            arfaRightJoin: arfaRightJoin
+            arabTyped: arabTyped
         )
     }
 

@@ -9,6 +9,11 @@ struct TextProofConfig {
 	let language: String?
 	let hoeflerStyle: Bool
 	let injectTextKey: String?
+	/// Words per positional form in the Arabic/Farsi Structured Text proofs
+	/// (0 = not a positional proof).
+	let wordsPerForm: Int
+	/// Systematic text from `ArabicTables` ("marks" or "ligatures").
+	let arabicTable: String?
 
 	init(
 		characterSetKey: String = "base_letters",
@@ -18,7 +23,9 @@ struct TextProofConfig {
 		accents: Int = 0,
 		language: String? = nil,
 		hoeflerStyle: Bool = false,
-		injectTextKey: String? = nil
+		injectTextKey: String? = nil,
+		wordsPerForm: Int = 0,
+		arabicTable: String? = nil
 	) {
 		self.characterSetKey = characterSetKey
 		self.defaultParagraphs = defaultParagraphs
@@ -28,6 +35,8 @@ struct TextProofConfig {
 		self.language = language
 		self.hoeflerStyle = hoeflerStyle
 		self.injectTextKey = injectTextKey
+		self.wordsPerForm = wordsPerForm
+		self.arabicTable = arabicTable
 	}
 }
 
@@ -62,11 +71,13 @@ struct ProofRegistry {
 		"version_comparison",
 		"substitution_overview",
 		"ar_character_set",
+		"ar_ligatures",
 		"ar_paragraph_large",
 		"fa_paragraph_large",
 		"ar_paragraph_small",
 		"fa_paragraph_small",
 		"ar_vocalization_paragraph_small",
+		"ar_mark_combinations",
 		"ar_lat_mixed_paragraph_small",
 		"ar_numbers_small",
 		"ar_generative_paragraph_small",
@@ -136,21 +147,32 @@ struct ProofRegistry {
 		add("ar_character_set", "Ar Character Overview", arabic: true, cols: 1, size: 64)
 		add(
 			"ar_paragraph_large", "Ar Structured Text (Heading)", arabic: true, cols: 1, size: 28,
-			text: TextProofConfig(characterSetKey: "arabic", defaultParagraphs: 2, language: "ar"))
+			text: TextProofConfig(
+				characterSetKey: "arabic", defaultParagraphs: 2, language: "ar", wordsPerForm: 4))
 		add(
 			"fa_paragraph_large", "Fa Structured Text (Heading)", arabic: true, cols: 1, size: 28,
-			text: TextProofConfig(characterSetKey: "farsi", defaultParagraphs: 2, language: "fa"))
+			text: TextProofConfig(
+				characterSetKey: "farsi", defaultParagraphs: 2, language: "fa", wordsPerForm: 4))
 		add(
 			"ar_paragraph_small", "Ar Structured Text (Text)", arabic: true, cols: 1, size: 9,
-			text: TextProofConfig(characterSetKey: "arabic", defaultParagraphs: 5, language: "ar"))
+			text: TextProofConfig(
+				characterSetKey: "arabic", defaultParagraphs: 5, language: "ar", wordsPerForm: 6))
 		add(
 			"fa_paragraph_small", "Fa Structured Text (Text)", arabic: true, cols: 1, size: 9,
-			text: TextProofConfig(characterSetKey: "farsi", defaultParagraphs: 5, language: "fa"))
+			text: TextProofConfig(
+				characterSetKey: "farsi", defaultParagraphs: 5, language: "fa", wordsPerForm: 6))
 		add(
 			"ar_vocalization_paragraph_small", "Ar Vowel Marks", arabic: true, cols: 2, size: 9,
 			text: TextProofConfig(
 				characterSetKey: "arabic", defaultParagraphs: 5, language: "ar",
 				injectTextKey: "arabicVocalization"))
+		add(
+			"ar_mark_combinations", "Ar Mark Combinations", arabic: true, cols: 1, size: 20,
+			enabled: false,
+			text: TextProofConfig(characterSetKey: "arabic", language: "ar", arabicTable: "marks"))
+		add(
+			"ar_ligatures", "Ar Lam-Alef & Ligatures", arabic: true, cols: 1, size: 28,
+			text: TextProofConfig(characterSetKey: "arabic", language: "ar", arabicTable: "ligatures"))
 		add(
 			"ar_lat_mixed_paragraph_small", "Ar-Latin Mixed", arabic: true, cols: 2, size: 9,
 			text: TextProofConfig(

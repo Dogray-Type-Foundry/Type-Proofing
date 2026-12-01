@@ -8,6 +8,11 @@ struct TextGeneration {
     private static let upperTemplate = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
     private static let lowerTemplate = Set("abcdefghijklmnopqrstuvwxyz")
 
+    /// WordSiv vocabularies written in the Arabic script (caseless).
+    static let arabicScriptVocabs: Set<String> = [
+        "ar", "fa", "ary", "azb", "ckb", "glk", "ks", "mzn", "pnb", "ps", "sd", "ug", "ur",
+    ]
+
     // Generated text is deterministic (fixed wordsivSeed + deterministic reseeds),
     // so cache it keyed on the inputs that actually affect output. This avoids
     // re-running the expensive wordsiv FFI when a setting that only affects
@@ -42,7 +47,9 @@ struct TextGeneration {
             biasChars: params.biasChars,
             biasStrength: params.biasStrength,
             wordsPerSentence: params.wordsPerSentence,
-            sentencesPerParagraph: params.sentencesPerParagraph
+            sentencesPerParagraph: params.sentencesPerParagraph,
+            wordsPerForm: params.wordsPerForm,
+            positionalForms: params.positionalForms
         )
     }
 
@@ -62,7 +69,9 @@ struct TextGeneration {
         biasChars: String = "",
         biasStrength: Double = 0,
         wordsPerSentence: Int = 0,
-        sentencesPerParagraph: Int = 0
+        sentencesPerParagraph: Int = 0,
+        wordsPerForm: Int = 0,
+        positionalForms: [String] = posForms
     ) -> String {
         if characterSet.isEmpty { return "" }
 
@@ -74,7 +83,8 @@ struct TextGeneration {
             String(paragraphs), String(forceWordsiv), String(hoeflerStyle),
             String(wordDiversity), String(vocabularySize),
             String(minWordLength), String(maxWordLength), String(biasStrength),
-            String(wordsPerSentence), String(sentencesPerParagraph)
+            String(wordsPerSentence), String(sentencesPerParagraph),
+            String(wordsPerForm), positionalForms.joined(separator: ",")
         ].joined(separator: "\u{1}") as NSString
 
         if let cached = textCache.object(forKey: cacheKey) {
@@ -88,7 +98,8 @@ struct TextGeneration {
             wordDiversity: wordDiversity, vocabularySize: vocabularySize,
             minWordLength: minWordLength, maxWordLength: maxWordLength,
             biasChars: biasChars, biasStrength: biasStrength,
-            wordsPerSentence: wordsPerSentence, sentencesPerParagraph: sentencesPerParagraph
+            wordsPerSentence: wordsPerSentence, sentencesPerParagraph: sentencesPerParagraph,
+            wordsPerForm: wordsPerForm, positionalForms: positionalForms
         )
         textCache.setObject(result as NSString, forKey: cacheKey)
         return result
@@ -110,9 +121,11 @@ struct TextGeneration {
         biasChars: String,
         biasStrength: Double,
         wordsPerSentence: Int,
-        sentencesPerParagraph: Int
+        sentencesPerParagraph: Int,
+        wordsPerForm: Int,
+        positionalForms: [String]
     ) -> String {
-        if let lang = language, (lang == "ar" || lang == "fa") {
+        if let lang = language, arabicScriptVocabs.contains(lang) {
             if hoeflerStyle {
                 return generateHoeflerStyleArabicText(
                     characterSet: characterSet,
@@ -125,7 +138,11 @@ struct TextGeneration {
                 characterSet: characterSet,
                 paragraphs: paragraphs,
                 language: lang,
-                fullCharacterSet: fullCharacterSet
+                fullCharacterSet: fullCharacterSet,
+                wordsPerForm: wordsPerForm,
+                minWordLength: minWordLength,
+                maxWordLength: maxWordLength,
+                forms: positionalForms
             )
         }
 
@@ -201,7 +218,11 @@ struct TextGeneration {
         let wsv = WordSivBridge(seed: wordsivSeed)
 
         let glyphs = fullCharacterSet.isEmpty ? characterSet : fullCharacterSet
-        let allGlyphs = cat.uniLu + cat.uniLl + cat.uniNd + cat.uniPo + cat.uniPc + cat.uniPd + cat.uniPi + cat.uniPf + "()"
+        // An Arabic-script vocabulary spells with caseless letters (uniLo);
+        // without them it yields only numerals. Limited to those vocabularies
+        // so Latin-script output stays exactly as it was.
+        let isCaseless = arabicScriptVocabs.contains(vocab)
+        let allGlyphs = cat.uniLu + cat.uniLl + (isCaseless ? cat.uniLo : "") + cat.uniNd + cat.uniPo + cat.uniPc + cat.uniPd + cat.uniPi + cat.uniPf + "()"
 
         if hoeflerStyle {
             return generateHoeflerStyleText(wsv: wsv, cat: cat, glyphs: glyphs, allGlyphs: allGlyphs, paragraphs: paragraphs, vocab: vocab,
@@ -215,7 +236,8 @@ struct TextGeneration {
         let lcBase = cat.uniLlBase.isEmpty ? cat.uniLl : cat.uniLlBase
         let ucBase = cat.uniLuBase.isEmpty ? cat.uniLu : cat.uniLuBase
 
-        for u in ucBase {
+        // No capitalised lead-in for a caseless vocabulary.
+        for u in (isCaseless ? "" : ucBase) {
             let capAndLower = String(u) + lcBase
             wsv.reseed(wordsivSeed)
             let capitalisedWords = wsv.words(glyphs: capAndLower, caseStr: "cap", count: 2, minWL: 5, maxWL: 14, vocab: vocab)
@@ -234,6 +256,8 @@ struct TextGeneration {
                                biasChars: biasChars.isEmpty ? nil : biasChars, biasStrength: biasStrength,
                                wordsPerSentence: wordsPerSentence, sentencesPerParagraph: sentencesPerParagraph)
 
+        // …and no uppercase pass, which would only repeat the text.
+        if isCaseless { return wsvText }
         return caplcStr + "\n\n" + wsvText + "\n\n" + wsvText.uppercased()
     }
 
@@ -367,36 +391,50 @@ struct TextGeneration {
         characterSet: String,
         paragraphs: Int,
         language: String,
-        fullCharacterSet: String
+        fullCharacterSet: String,
+        wordsPerForm: Int,
+        minWordLength: Int,
+        maxWordLength: Int,
+        forms: [String]
     ) -> String {
         let wsv = WordSivBridge(seed: wordsivSeed)
         let vocab = language
         let glyphs = fullCharacterSet.isEmpty ? characterSet : fullCharacterSet
-        let bigProof = paragraphs <= 2
-        let numberOfWords = bigProof ? 4 : 6
+        // wordsPerForm == 0: no settings reached us (direct callers) — the
+        // proof's stock shape.
+        let custom = wordsPerForm > 0
+        let numberOfWords = custom ? wordsPerForm : (paragraphs <= 2 ? 4 : 6)
+        let minWL = custom ? max(1, minWordLength) : 5
+        let maxWL = custom ? (maxWordLength > 0 ? max(maxWordLength, minWL) : 30) : 14
 
         var arabWords = ""
         for char in characterSet {
             let g = String(char)
-            arabWords += g + ". "
+            // Wordlists spell lam-alef as two letters, never as the U+FEFB
+            // presentation ligature the template carries.
+            let needle = char == "\u{FEFB}" ? "\u{0644}\u{0627}" : g
+            var line = ""
 
-            for p in posForms {
+            for p in forms {
                 var words = ""
                 switch p {
                 case "init":
-                    words = wsv.words(glyphs: glyphs, count: numberOfWords, minWL: 5, maxWL: 14, vocab: vocab, startsWith: g)
+                    words = wsv.words(glyphs: glyphs, count: numberOfWords, minWL: minWL, maxWL: maxWL, vocab: vocab, startsWith: needle)
                 case "medi":
-                    words = wsv.words(glyphs: glyphs, count: numberOfWords, minWL: 5, maxWL: 14, vocab: vocab, inner: g)
+                    words = wsv.words(glyphs: glyphs, count: numberOfWords, minWL: minWL, maxWL: maxWL, vocab: vocab, inner: needle)
                 case "fina":
-                    words = wsv.words(glyphs: glyphs, count: numberOfWords, minWL: 5, maxWL: 14, vocab: vocab, endsWith: g)
+                    words = wsv.words(glyphs: glyphs, count: numberOfWords, minWL: minWL, maxWL: maxWL, vocab: vocab, endsWith: needle)
                 default:
-                    words = wsv.words(glyphs: glyphs, contains: g, count: numberOfWords, minWL: 5, maxWL: 14, vocab: vocab)
+                    words = wsv.words(glyphs: glyphs, contains: needle, count: numberOfWords, minWL: minWL, maxWL: maxWL, vocab: vocab)
                 }
                 if !words.isEmpty {
-                    arabWords += words + " "
+                    line += words + " "
                 }
             }
-            arabWords += "\n"
+            // A letter the vocabulary has no words for (چ and ڤ in Arabic, ٱ)
+            // would otherwise print a bare "x." line.
+            if line.isEmpty { continue }
+            arabWords += g + ". " + line + "\n"
         }
 
         return arabWords

@@ -44,7 +44,7 @@ pub fn default_punctuation(lang: &str) -> Option<PunctuationConfig> {
             ],
         }),
 
-        "ar" => Some(PunctuationConfig {
+        "ar" | "ary" | "azb" | "ckb" | "glk" | "mzn" | "ps" | "sd" | "ug" => Some(PunctuationConfig {
             insert: vec![
                 (" ".into(), 0.364),
                 (": ".into(), 0.108),
@@ -53,6 +53,26 @@ pub fn default_punctuation(lang: &str) -> Option<PunctuationConfig> {
             ],
             wrap_sent: vec![
                 (("".into(), ".".into()), 0.914),
+                (("".into(), "؟".into()), 0.052),
+                (("".into(), "!".into()), 0.033),
+            ],
+            wrap_inner: vec![
+                (("".into(), "".into()), 0.971),
+                (("\u{2018}".into(), "\u{2019}".into()), 0.007),
+                (("\u{201C}".into(), "\u{201D}".into()), 0.022),
+            ],
+        }),
+
+        // Same as "ar", but with the Urdu full stop (U+06D4)
+        "ur" | "pnb" | "ks" => Some(PunctuationConfig {
+            insert: vec![
+                (" ".into(), 0.364),
+                (": ".into(), 0.108),
+                ("، ".into(), 0.463),
+                ("؛ ".into(), 0.066),
+            ],
+            wrap_sent: vec![
+                (("".into(), "۔".into()), 0.914),
                 (("".into(), "؟".into()), 0.052),
                 (("".into(), "!".into()), 0.033),
             ],

@@ -139,8 +139,15 @@ final class TiledInkView: UIView {
         let scale = inkSpaceScale
         lock.unlock()
         guard !snapshot.isEmpty else { return }
+        // Replay only the strokes touching this tile. Interpolating a stroke
+        // is the expensive part, and a zoomed page is hundreds of tiles —
+        // without the cull every tile replays the whole drawing. The margin
+        // covers the replay's width quantization (runs stroke up to 15%
+        // wider than PencilKit's own bounds assume).
+        let tileInInkSpace = rect.applying(CGAffineTransform(scaleX: scale, y: scale))
+            .insetBy(dx: -8, dy: -8)
         context.scaleBy(x: 1 / scale, y: 1 / scale)
-        for stroke in snapshot {
+        for stroke in snapshot where stroke.renderBounds.intersects(tileInInkSpace) {
             InkStrokeRenderer.draw(stroke, in: context)
         }
     }

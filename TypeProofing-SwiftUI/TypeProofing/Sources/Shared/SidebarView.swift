@@ -224,6 +224,21 @@ private struct SidebarProofsSection: View {
         }
     }
 
+    private func setEnabled(_ enabled: Bool, at index: Int) {
+        proofs.proofOptions[index].enabled = enabled
+        state.schedulePersistPublic(notifyPreview: false)
+        state.previewCoordinator?.proofEnableChanged(proofID: proofs.proofOptions[index].id)
+    }
+
+    /// Annotated sections confirm first — deleting discards their markup.
+    private func remove(_ option: ProofOption, at index: Int, isFrozen: Bool) {
+        if isFrozen {
+            pendingAnnotatedDelete = option
+        } else {
+            state.removeProofOption(at: IndexSet(integer: index))
+        }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             CollapsibleSectionHeader(
@@ -241,22 +256,12 @@ private struct SidebarProofsSection: View {
                                 name: option.name,
                                 enabled: Binding(
                                     get: { proofs.proofOptions[index].enabled },
-                                    set: { newValue in
-                                        proofs.proofOptions[index].enabled = newValue
-                                        state.schedulePersistPublic(notifyPreview: false)
-                                        state.previewCoordinator?.proofEnableChanged(proofID: option.id)
-                                    }
+                                    set: { setEnabled($0, at: index) }
                                 ),
                                 isLast: option.id == visibleProofs.last?.id,
                                 isLocked: isFrozen,
                                 isSelected: proofs.selectedProof == option.id,
-                                onRemove: {
-                                    if isFrozen {
-                                        pendingAnnotatedDelete = option
-                                    } else {
-                                        state.removeProofOption(at: IndexSet(integer: index))
-                                    }
-                                },
+                                onRemove: { remove(option, at: index, isFrozen: isFrozen) },
                                 onTap: {
                                     proofs.selectedProof = option.id
                                     state.requestPreviewNavigation(to: option.id)
@@ -270,12 +275,43 @@ private struct SidebarProofsSection: View {
                                 }
                             )
                             .contextMenu {
+                                Button {
+                                    state.duplicateProofOption(id: option.id)
+                                } label: {
+                                    Label("Duplicate", systemImage: "plus.square.on.square")
+                                }
+                                Button {
+                                    setEnabled(!option.enabled, at: index)
+                                } label: {
+                                    Label(option.enabled ? "Disable" : "Enable",
+                                          systemImage: option.enabled ? "eye.slash" : "eye")
+                                }
+                                Divider()
+                                Button {
+                                    state.moveProofOptions(from: IndexSet(integer: index), to: 0)
+                                } label: {
+                                    Label("Move to Top", systemImage: "arrow.up.to.line")
+                                }
+                                .disabled(index == 0)
+                                Button {
+                                    state.moveProofOptions(
+                                        from: IndexSet(integer: index), to: proofs.proofOptions.count)
+                                } label: {
+                                    Label("Move to Bottom", systemImage: "arrow.down.to.line")
+                                }
+                                .disabled(index == proofs.proofOptions.count - 1)
+                                Divider()
                                 if isFrozen {
                                     Button(role: .destructive) {
                                         pendingAnnotationClear = option
                                     } label: {
                                         Label("Clear Annotations", systemImage: "pencil.slash")
                                     }
+                                }
+                                Button(role: .destructive) {
+                                    remove(option, at: index, isFrozen: isFrozen)
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
                                 }
                             }
                             .reorderDropIndicator(index: index, source: dragSourceIndex, target: dropTargetIndex)

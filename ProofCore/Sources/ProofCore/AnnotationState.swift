@@ -5,7 +5,7 @@ import CoreGraphics
 
 /// A typed note placed on a proof page. `rect` is in PDF page coordinates
 /// (points, bottom-left origin).
-public struct TextBox: Codable, Equatable, Identifiable {
+public struct TextBox: Codable, Equatable, Identifiable, Sendable {
     public let id: UUID
     public var rect: CGRect
     public var text: String
@@ -28,7 +28,7 @@ public struct TextBox: Codable, Equatable, Identifiable {
 
 /// Markup for a single page. `drawingData` is an opaque
 /// `PKDrawing.dataRepresentation()` blob — ProofCore never imports PencilKit.
-public struct PageAnnotations: Codable, Equatable {
+public struct PageAnnotations: Codable, Equatable, Sendable {
     public var drawingData: Data?
     public var textBoxes: [TextBox]
     /// Page size at annotation time; sanity check when re-attaching overlays.
@@ -52,7 +52,7 @@ public struct PageAnnotations: Codable, Equatable {
 /// Annotated pages of one proof section, keyed by page offset within the
 /// section (0 = the section's first page). Recomposition only shifts where a
 /// section *starts*, so section-relative keys survive it.
-public struct SectionAnnotations: Codable, Equatable {
+public struct SectionAnnotations: Codable, Equatable, Sendable {
     public var pages: [Int: PageAnnotations]
 
     public init(pages: [Int: PageAnnotations] = [:]) {
@@ -67,10 +67,17 @@ public struct SectionAnnotations: Codable, Equatable {
 /// hundreds of KB and must not travel with exported settings.
 @MainActor
 public final class AnnotationStore: ObservableObject {
-    @Published public private(set) var sections: [UUID: SectionAnnotations] = [:]
+    /// Deliberately not `@Published`: ink commits land here once per stroke,
+    /// and observers (sidebar, settings panel, thumbnails, toolbar) only
+    /// depend on *which* sections/pages carry markup — never on its content.
+    /// Mutators announce a change only when that set changes, so writing
+    /// doesn't re-evaluate the UI between strokes.
+    public private(set) var sections: [UUID: SectionAnnotations] = [:]
 
     private let fileURL: URL
     private var saveTimer: Timer?
+    /// Serial, so a background write can never land after a newer one.
+    private static let ioQueue = DispatchQueue(label: "type-proofing.annotations.io", qos: .utility)
 
     public init(fileURL: URL) {
         self.fileURL = fileURL
@@ -134,12 +141,15 @@ public final class AnnotationStore: ObservableObject {
     }
 
     public func clearSection(_ optionID: UUID) {
-        guard sections.removeValue(forKey: optionID) != nil else { return }
+        guard sections[optionID] != nil else { return }
+        objectWillChange.send()
+        sections.removeValue(forKey: optionID)
         scheduleSave()
     }
 
     public func clearAll() {
         guard !sections.isEmpty else { return }
+        objectWillChange.send()
         sections = [:]
         scheduleSave()
     }
@@ -149,6 +159,7 @@ public final class AnnotationStore: ObservableObject {
     public func prune(validOptionIDs: Set<UUID>) {
         let stale = sections.keys.filter { !validOptionIDs.contains($0) }
         guard !stale.isEmpty else { return }
+        objectWillChange.send()
         for key in stale {
             sections.removeValue(forKey: key)
         }
@@ -157,6 +168,11 @@ public final class AnnotationStore: ObservableObject {
 
     private func setPage(_ page: PageAnnotations, optionID: UUID, pageOffset: Int) {
         var section = sections[optionID] ?? SectionAnnotations()
+        if (section.pages[pageOffset] == nil) != page.isEmpty {
+            // The page gains or loses its markup entirely — lock state and
+            // badges change. Content-only edits stay silent.
+            objectWillChange.send()
+        }
         if page.isEmpty {
             section.pages.removeValue(forKey: pageOffset)
         } else {
@@ -177,6 +193,7 @@ public final class AnnotationStore: ObservableObject {
         // [key, value, …] array in Codable, not a JSON object.
         guard let data = try? Data(contentsOf: fileURL),
               let decoded = try? JSONDecoder().decode([String: SectionAnnotations].self, from: data) else { return }
+        objectWillChange.send()
         sections = decoded.reduce(into: [:]) { result, entry in
             guard let id = UUID(uuidString: entry.key), validOptionIDs.contains(id) else { return }
             result[id] = entry.value
@@ -197,14 +214,31 @@ public final class AnnotationStore: ObservableObject {
         }
     }
 
+    /// Synchronous: called when the app is about to lose the foreground.
+    /// Runs on the I/O queue so it also waits out any write in flight.
     public func flushPendingSave() {
-        guard saveTimer?.isValid == true else { return }
+        let pending = saveTimer?.isValid == true
         saveTimer?.invalidate()
-        save()
+        saveTimer = nil
+        let snapshot = sections
+        let url = fileURL
+        Self.ioQueue.sync {
+            if pending { Self.write(snapshot, to: url) }
+        }
     }
 
+    /// Encoding base64s every drawing blob (megabytes on a heavily annotated
+    /// proof) — off the main thread, or it hitches the next pencil stroke.
     private func save() {
         saveTimer = nil
+        let snapshot = sections
+        let url = fileURL
+        Self.ioQueue.async {
+            Self.write(snapshot, to: url)
+        }
+    }
+
+    nonisolated private static func write(_ sections: [UUID: SectionAnnotations], to fileURL: URL) {
         do {
             if sections.isEmpty {
                 try? FileManager.default.removeItem(at: fileURL)

@@ -35,11 +35,16 @@ final class AnnotationOverlayProvider: NSObject {
         self.previewCoordinator = previewCoordinator
         super.init()
         // The store can change under live overlays (Clear Annotations in the
-        // sidebar/settings) — wipe any overlay whose markup was cleared.
-        storeSubscription = store.$sections.sink { [weak self] sections in
-            self?.syncOverlays(with: sections)
-            self?.pruneFreeTextAnnotations(with: sections)
-        }
+        // sidebar/settings) — wipe any overlay whose markup was cleared. The
+        // store announces only when a page gains or loses its markup (never
+        // per stroke), and does so *before* mutating — hence the hop.
+        storeSubscription = store.objectWillChange
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                self.syncOverlays(with: self.store.sections)
+                self.pruneFreeTextAnnotations(with: self.store.sections)
+            }
     }
 
     deinit {
@@ -218,7 +223,9 @@ final class AnnotationOverlayProvider: NSObject {
         guard let key = annotationKey(for: page) else { return }
         let drawing = canvas.drawing
         let data = drawing.strokes.isEmpty ? nil : drawing.dataRepresentation()
-        if data == nil && store.page(key.optionID, offset: key.offset) == nil { return }
+        // Nothing new (a page scrolling away re-commits what every stroke
+        // already committed) — don't schedule a rewrite of the whole sidecar.
+        if data == store.page(key.optionID, offset: key.offset)?.drawingData { return }
         store.setDrawing(data, optionID: key.optionID, pageOffset: key.offset,
                          pageSize: page.bounds(for: .mediaBox).size,
                          spaceScale: InkSpace.scale)

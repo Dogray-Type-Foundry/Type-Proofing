@@ -241,7 +241,7 @@ struct ContentView: View {
             ShareLink(
                 item: AnnotatedProofExport(
                     sourcePath: sharePath,
-                    annotations: annotations.sections,
+                    store: annotations,
                     sections: preview.previewPDFPath != nil
                         ? preview.previewSections : preview.finalSections
                 ),

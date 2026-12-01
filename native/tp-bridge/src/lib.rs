@@ -279,6 +279,17 @@ fn vocab_display_name(key: &str) -> String {
         "vi" => "Vietnamese",
         "xh" => "Xhosa",
         "yo" => "Yoruba",
+        "ary" => "Moroccan Arabic",
+        "azb" => "South Azerbaijani",
+        "ckb" => "Central Kurdish (Sorani)",
+        "glk" => "Gilaki",
+        "ks" => "Kashmiri",
+        "mzn" => "Mazandarani",
+        "pnb" => "Western Punjabi",
+        "ps" => "Pashto",
+        "sd" => "Sindhi",
+        "ug" => "Uyghur",
+        "ur" => "Urdu",
         other => return other.to_string(),
     };
     name.to_string()

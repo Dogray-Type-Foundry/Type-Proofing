@@ -95,6 +95,31 @@ struct MultiStyleFontList: View {
     }
 }
 
+// MARK: - CustomTextStyleList (Custom Text proof)
+
+/// Checkbox list of the fonts and axis positions a Custom Text proof sets its
+/// text in; unchecked ones are left out of that proof only.
+struct CustomTextStyleList: View {
+    @EnvironmentObject var fonts: FontState
+    @Binding var enabledStyleIndices: [String: Bool]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Fonts & Styles")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            ForEach(fonts.renderedStylesByFamily, id: \.familyName) { group in
+                FamilyGroupView(
+                    familyName: group.familyName,
+                    styles: group.styles,
+                    enabledStyleIndices: $enabledStyleIndices
+                )
+            }
+        }
+    }
+}
+
 // MARK: - StylePairingSection (Style Pairing proof)
 
 /// Automatic/Manual mode picker for the Style Pairing proof. Manual mode

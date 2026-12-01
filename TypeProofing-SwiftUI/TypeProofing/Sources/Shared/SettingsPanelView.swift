@@ -342,6 +342,59 @@ struct SettingsPanelView: View {
                         }
                     }
 
+                    // MARK: Arabic-script generated text (language, positional words)
+
+                    if let ownLanguage = entry?.arabicLanguage {
+                        Divider()
+
+                        InspectorGroup(icon: "globe", title: "Text Generation") {
+                            // generativeLanguage stays at the Latin default
+                            // until a language is picked: the proof's own then.
+                            Picker("Language", selection: Binding(
+                                get: {
+                                    let chosen = settings.generativeLanguage.wrappedValue
+                                    return WordSivBridge.arabicScriptVocabs.contains { $0.key == chosen } ? chosen : ownLanguage
+                                },
+                                set: { settings.generativeLanguage.wrappedValue = $0 }
+                            )) {
+                                ForEach(WordSivBridge.arabicScriptVocabs) { vocab in
+                                    Text(vocab.name).tag(vocab.key)
+                                }
+                            }
+                            .labelsHidden()
+
+                            if (entry?.defaultWordsPerForm ?? 0) > 0 {
+                                NumericSetting(
+                                    label: "Words per Form",
+                                    value: settings.wordsPerForm,
+                                    range: 1...12,
+                                    step: 1
+                                )
+
+                                NumericSetting(
+                                    label: "Min Word Length",
+                                    value: settings.minWordLength,
+                                    range: 1...20,
+                                    step: 1
+                                )
+
+                                NumericSetting(
+                                    label: "Max Word Length",
+                                    value: settings.maxWordLength,
+                                    range: 0...30,
+                                    step: 1
+                                )
+
+                                Toggle("Initial forms", isOn: settings.formInitial)
+                                    .checkboxToggleStyle()
+                                Toggle("Medial forms", isOn: settings.formMedial)
+                                    .checkboxToggleStyle()
+                                Toggle("Final forms", isOn: settings.formFinal)
+                                    .checkboxToggleStyle()
+                            }
+                        }
+                    }
+
                     Divider()
 
                     // MARK: Remaining Sections (unchanged)
@@ -371,6 +424,11 @@ struct SettingsPanelView: View {
                             Divider()
                         }
 
+                        if let premade = entry?.premadeText {
+                            PremadeTextSection(text: settings.customText, premade: premade)
+                            Divider()
+                        }
+
                         if entry?.hasCustomText ?? false {
                             if option.baseType == "custom_text" {
                                 TextPresetsSection(customText: settings.customText, language: settings.generativeLanguage.wrappedValue)
@@ -391,6 +449,12 @@ struct SettingsPanelView: View {
                                     defaultFontPath: settings.defaultFontPath,
                                     defaultFontAxisDict: settings.defaultFontAxisDict
                                 )
+                            }
+
+                            // "Generate once" sets the text in one chosen
+                            // font; otherwise in every style left checked.
+                            if option.baseType == "custom_text" && !settings.generateOnce.wrappedValue {
+                                CustomTextStyleList(enabledStyleIndices: settings.enabledStyleIndices)
                             }
 
                             Divider()
@@ -744,6 +808,38 @@ struct VersionCustomTextSection: View {
     }
 }
 
+/// Editor for proofs that ship a built-in text: shows that text until the
+/// user changes it. An empty stored value means "the built-in text", so
+/// clearing the editor (or Reset) restores it.
+struct PremadeTextSection: View {
+    @Binding var text: String
+    let premade: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Text")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                if !text.isEmpty {
+                    Button("Reset") { text = "" }
+                        .font(.caption)
+                }
+            }
+            PlainTextEditor(text: Binding(
+                get: { text.isEmpty ? premade : text },
+                set: { text = $0 == premade ? "" : $0 }
+            ))
+            .frame(minHeight: 120)
+            .border(Color.secondary.opacity(0.3))
+            Text("Edit to use your own text. Reset restores the built-in one.")
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+        }
+    }
+}
+
 // MARK: - NumericSetting
 
 struct NumericSetting: View {
@@ -953,7 +1049,7 @@ struct TextPresetsSection: View {
     var language: String = "en"
     @EnvironmentObject var engine: ProofEngine
     @EnvironmentObject var fonts: FontState
-    @State private var fetchingWikipedia = false
+    @State private var showWikipedia = false
 
     private static let kerningPairs = """
     AV AW AY Av Aw Ay Ke Ko KO LT LV LW LY Ly Pa Pe Po P. P,
@@ -1005,15 +1101,10 @@ struct TextPresetsSection: View {
                     guard let path = fonts.enabledFontPaths.first else { return }
                     customText = engine.generateRandomWords(fontPath: path)
                 }
-                presetButton(fetchingWikipedia ? "Fetching…" : "Wikipedia") {
-                    guard !fetchingWikipedia else { return }
-                    fetchingWikipedia = true
-                    Task {
-                        let text = await engine.fetchWikipediaText(language: language)
-                        if let text { customText = text }
-                        fetchingWikipedia = false
+                presetButton("Wikipedia") { showWikipedia = true }
+                    .popover(isPresented: $showWikipedia) {
+                        WikipediaPopover(customText: $customText, proofLanguage: language, isPresented: $showWikipedia)
                     }
-                }
                 presetButton("Clipboard") {
                     if let str = pasteboardString() {
                         customText = str

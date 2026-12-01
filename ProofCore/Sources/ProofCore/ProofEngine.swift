@@ -71,6 +71,16 @@ public struct ProofRegistryEntry {
     /// text config but produce fixed/curated structures that ignore them —
     /// the UI hides the group for those.
     public var hasGenerativeText: Bool = false
+    /// Arabic/Farsi Structured Text proofs: stock number of words per
+    /// positional form (0 for every other proof). Non-zero switches on their
+    /// own Text Generation controls.
+    public var defaultWordsPerForm: Int = 0
+    /// The built-in text of a premade-text proof — the default the user can
+    /// edit. Nil for every other proof.
+    public var premadeText: String? = nil
+    /// The proof's own language when it generates its text from an
+    /// Arabic-script vocabulary, and so can be set in another one.
+    public var arabicLanguage: String? = nil
 
     /// Proofs that don't support tracking/alignment/line height
     /// (character-set style proofs)
@@ -530,7 +540,10 @@ public final class ProofEngine: ObservableObject {
                 hasTextConfig: info.textConfig != nil,
                 hasGenerativeText: info.textConfig.map {
                     $0.accents == 0 && $0.injectTextKey == nil && $0.language == nil
-                } ?? false
+                } ?? false,
+                defaultWordsPerForm: info.textConfig?.wordsPerForm ?? 0,
+                premadeText: info.textConfig?.injectTextKey.flatMap(PremadeTexts.resolveInjectText),
+                arabicLanguage: info.textConfig.flatMap { $0.injectTextKey == nil && $0.arabicTable == nil ? $0.language : nil }
             )
         }
     }
@@ -554,46 +567,6 @@ public final class ProofEngine: ObservableObject {
         tp_free_font_info(infoPtr)
         let bridge = WordSivBridge(seed: UInt64.random(in: 0..<UInt64.max))
         return bridge.text(glyphs: charset, paragraphs: paragraphs)
-    }
-
-    /// Fetches the plain-text extract of a random Wikipedia article in the given
-    /// language (e.g. "en", "ar", "fa"). Returns nil on any network/parse error.
-    /// Capped to a few paragraphs so a single proof doesn't balloon.
-    public func fetchWikipediaText(language: String) async -> String? {
-        let lang = language.isEmpty ? "en" : language
-        var components = URLComponents(string: "https://\(lang).wikipedia.org/w/api.php")
-        components?.queryItems = [
-            URLQueryItem(name: "action", value: "query"),
-            URLQueryItem(name: "format", value: "json"),
-            URLQueryItem(name: "generator", value: "random"),
-            URLQueryItem(name: "grnnamespace", value: "0"),
-            URLQueryItem(name: "grnlimit", value: "1"),
-            URLQueryItem(name: "prop", value: "extracts"),
-            URLQueryItem(name: "explaintext", value: "1"),
-            URLQueryItem(name: "exsectionformat", value: "plain"),
-        ]
-        guard let url = components?.url else { return nil }
-
-        var request = URLRequest(url: url)
-        request.setValue("TypeProofing/2.0 (type@jmsole.cl)", forHTTPHeaderField: "User-Agent")
-
-        guard let (data, _) = try? await URLSession.shared.data(for: request),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let query = json["query"] as? [String: Any],
-              let pages = query["pages"] as? [String: Any],
-              let page = pages.values.first as? [String: Any],
-              let extract = page["extract"] as? String else {
-            return nil
-        }
-
-        let trimmed = extract.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.isEmpty { return nil }
-        if trimmed.count <= 1800 { return trimmed }
-        let clipped = trimmed.prefix(1800)
-        if let lastSpace = clipped.lastIndex(of: " ") {
-            return String(clipped[..<lastSpace])
-        }
-        return String(clipped)
     }
 
     public func getFontStyles(

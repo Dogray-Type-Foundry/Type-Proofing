@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::errors::WordsivError;
 use crate::filter::FilterParams;
@@ -47,6 +48,9 @@ impl CharMap {
 // Vocab
 // ---------------------------------------------------------------------------
 
+/// Source of unique `Vocab` ids, used to key the global filter/sampling caches.
+static NEXT_VOCAB_ID: AtomicU64 = AtomicU64::new(0);
+
 #[derive(Debug, Clone)]
 pub struct Vocab {
     pub lang: String,
@@ -56,6 +60,7 @@ pub struct Vocab {
     wordcount: Vec<(String, u64)>,
     char_map: Option<CharMap>,
     word_masks: Option<Vec<[u64; 2]>>,
+    id: u64,
 }
 
 impl Vocab {
@@ -90,7 +95,13 @@ impl Vocab {
             meta,
             char_map,
             word_masks,
+            id: NEXT_VOCAB_ID.fetch_add(1, Ordering::Relaxed),
         }
+    }
+
+    /// Process-unique id; clones share it, since they hold the same data.
+    pub fn id(&self) -> u64 {
+        self.id
     }
 
     pub fn from_tsv(

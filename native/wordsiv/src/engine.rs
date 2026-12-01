@@ -196,9 +196,9 @@ impl SamplingDist {
 // Global caches — shared across all instances (like Python's @lru_cache)
 // ---------------------------------------------------------------------------
 
-type FilterCacheKey = (String, FilterParams);
+type FilterCacheKey = (u64, FilterParams);
 type FilterCacheVal = Arc<Vec<(String, u64)>>;
-type SamplingCacheKey = (String, FilterParams, u64, usize, Option<String>, u64, Vec<String>, u64);
+type SamplingCacheKey = (u64, FilterParams, u64, usize, Option<String>, u64, Vec<String>, u64);
 type SamplingCacheVal = Arc<SamplingDist>;
 
 /// Cap on the global filter/sampling caches. Each entry can hold a filtered
@@ -281,6 +281,17 @@ static DEFAULT_VOCAB_DATA: &[(&str, &[u8], &str)] = &[
     ("vi", include_bytes!("../data/vi.tsv.zst"), include_str!("../data/vi_meta.json")),
     ("xh", include_bytes!("../data/xh.tsv.zst"), include_str!("../data/xh_meta.json")),
     ("yo", include_bytes!("../data/yo.tsv.zst"), include_str!("../data/yo_meta.json")),
+    ("ary", include_bytes!("../data/ary.tsv.zst"), include_str!("../data/ary_meta.json")),
+    ("azb", include_bytes!("../data/azb.tsv.zst"), include_str!("../data/azb_meta.json")),
+    ("ckb", include_bytes!("../data/ckb.tsv.zst"), include_str!("../data/ckb_meta.json")),
+    ("glk", include_bytes!("../data/glk.tsv.zst"), include_str!("../data/glk_meta.json")),
+    ("ks", include_bytes!("../data/ks.tsv.zst"), include_str!("../data/ks_meta.json")),
+    ("mzn", include_bytes!("../data/mzn.tsv.zst"), include_str!("../data/mzn_meta.json")),
+    ("pnb", include_bytes!("../data/pnb.tsv.zst"), include_str!("../data/pnb_meta.json")),
+    ("ps", include_bytes!("../data/ps.tsv.zst"), include_str!("../data/ps_meta.json")),
+    ("sd", include_bytes!("../data/sd.tsv.zst"), include_str!("../data/sd_meta.json")),
+    ("ug", include_bytes!("../data/ug.tsv.zst"), include_str!("../data/ug_meta.json")),
+    ("ur", include_bytes!("../data/ur.tsv.zst"), include_str!("../data/ur_meta.json")),
 ];
 
 // Lazily decompressed + parsed default vocabs, cached for the process lifetime.
@@ -395,7 +406,7 @@ impl WordSiv {
                 return Ok(v);
             }
         }
-        Err(WordsivError::Value(format!("Vocab '{key}' not found")))
+        Err(WordsivError::Key(format!("Vocab '{key}' not found")))
     }
 
     pub fn list_vocabs(&self) -> Vec<String> {
@@ -442,13 +453,10 @@ impl WordSiv {
         case_override: Option<CaseType>,
     ) -> Result<Arc<Vec<(String, u64)>>, WordsivError> {
         let fp = self.make_filter_params(params, case_override);
-        let vocab_name = params
-            .vocab
-            .as_deref()
-            .or(self.vocab_name.as_deref())
-            .unwrap_or("")
-            .to_string();
-        let cache_key = (vocab_name, fp);
+        // Key by the vocab's unique id, not its name: different instances (or a
+        // re-added vocab) can use the same name for different data.
+        let vocab_obj = self.get_vocab(params.vocab.as_deref())?;
+        let cache_key = (vocab_obj.id(), fp);
 
         {
             let cache = global_filter_cache().lock().unwrap();
@@ -462,7 +470,6 @@ impl WordSiv {
             }
         }
 
-        let vocab_obj = self.get_vocab(params.vocab.as_deref())?;
         // Cache both successes AND failures (empty results) so we don't
         // re-scan the entire vocabulary on repeated failed-filter calls.
         let result = match vocab_obj.filter(&cache_key.1) {
@@ -535,19 +542,14 @@ impl WordSiv {
         case_override: Option<CaseType>,
     ) -> Result<Arc<SamplingDist>, WordsivError> {
         let fp = self.make_filter_params(params, case_override);
-        let vocab_name = params
-            .vocab
-            .as_deref()
-            .or(self.vocab_name.as_deref())
-            .unwrap_or("")
-            .to_string();
+        let vocab_id = self.get_vocab(params.vocab.as_deref())?.id();
         let rnd_bits = params.rnd.to_bits();
         let top_k = params.top_k;
         let theme_key = params.theme.clone();
         let theme_str_bits = params.theme_strength.to_bits();
         let bias_chars_key = params.bias_chars.clone();
         let bias_str_bits = params.bias_strength.to_bits();
-        let cache_key = (vocab_name, fp, rnd_bits, top_k, theme_key, theme_str_bits, bias_chars_key, bias_str_bits);
+        let cache_key = (vocab_id, fp, rnd_bits, top_k, theme_key, theme_str_bits, bias_chars_key, bias_str_bits);
 
         {
             let cache = global_sampling_cache().lock().unwrap();

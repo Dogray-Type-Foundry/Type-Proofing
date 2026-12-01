@@ -78,6 +78,12 @@ public struct ProofSettings: Codable {
     public var biasStrength: Double = 0
     public var wordsPerSentence: Int = 15
     public var sentencesPerParagraph: Int = 4
+    /// Arabic/Farsi Structured Text. 0 = never configured (settings saved
+    /// before these controls existed); see `applyPositionalDefaults`.
+    public var wordsPerForm: Int = 0
+    public var formInitial: Bool = true
+    public var formMedial: Bool = true
+    public var formFinal: Bool = true
     public var pairingMode: String = "automatic"
     public var manualPairings: [ManualPairing] = []
     public var baselineFontPath: String = ""
@@ -98,6 +104,7 @@ public struct ProofSettings: Codable {
         case wordDiversity, vocabularySize, minWordLength, maxWordLength
         case biasChars, biasStrength
         case wordsPerSentence, sentencesPerParagraph
+        case wordsPerForm, formInitial, formMedial, formFinal
         case pairingMode, manualPairings
         case baselineFontPath, baselineFontBookmark
     }
@@ -140,6 +147,10 @@ public struct ProofSettings: Codable {
         biasStrength = try container.decodeIfPresent(Double.self, forKey: .biasStrength) ?? 0
         wordsPerSentence = try container.decodeIfPresent(Int.self, forKey: .wordsPerSentence) ?? 15
         sentencesPerParagraph = try container.decodeIfPresent(Int.self, forKey: .sentencesPerParagraph) ?? 4
+        wordsPerForm = try container.decodeIfPresent(Int.self, forKey: .wordsPerForm) ?? 0
+        formInitial = try container.decodeIfPresent(Bool.self, forKey: .formInitial) ?? true
+        formMedial = try container.decodeIfPresent(Bool.self, forKey: .formMedial) ?? true
+        formFinal = try container.decodeIfPresent(Bool.self, forKey: .formFinal) ?? true
         pairingMode = try container.decodeIfPresent(String.self, forKey: .pairingMode) ?? "automatic"
         manualPairings = try container.decodeIfPresent([ManualPairing].self, forKey: .manualPairings) ?? []
         baselineFontPath = try container.decodeIfPresent(String.self, forKey: .baselineFontPath) ?? ""
@@ -184,10 +195,41 @@ public final class FontState: ObservableObject {
     public var anyFontSupportsOpbd: Bool = false
 
     public var fontStylesByFamily: [(familyName: String, styles: [FontStyleEntry])] {
-        let grouped = Dictionary(grouping: fontStyles, by: \.familyName)
+        Self.byFamily(fontStyles)
+    }
+
+    /// What a Custom Text proof sets its text in, by family: each enabled
+    /// font at each of its axis positions, as the renderer loops over them.
+    public var renderedStylesByFamily: [(familyName: String, styles: [FontStyleEntry])] {
+        var styles: [FontStyleEntry] = []
+        for font in loadedFonts where !disabledFontPaths.contains(font.id) {
+            var positions: [[String: Double]] = [[:]]
+            for (tag, values) in (axisValuesByFont[font.id] ?? [:]).sorted(by: { $0.key < $1.key }) where !values.isEmpty {
+                positions = positions.flatMap { position in
+                    values.map { position.merging([tag: $0]) { _, value in value } }
+                }
+            }
+            // "Litoral Bold" under the Litoral heading reads "Bold".
+            let ownName = font.name.hasPrefix(font.familyName)
+                ? String(font.name.dropFirst(font.familyName.count)).trimmingCharacters(in: .whitespaces) : font.name
+            for position in positions {
+                let name = position.isEmpty
+                    ? (ownName.isEmpty ? font.name : ownName)
+                    : position.sorted { $0.key < $1.key }.map { "\($0.key)=\(Int($0.value))" }.joined(separator: " ")
+                styles.append(FontStyleEntry(
+                    index: styles.count, fontPath: font.id, familyName: font.familyName, styleName: name,
+                    isVariable: font.isVariable, coordinates: position.isEmpty ? nil : position
+                ))
+            }
+        }
+        return Self.byFamily(styles)
+    }
+
+    private static func byFamily(_ styles: [FontStyleEntry]) -> [(familyName: String, styles: [FontStyleEntry])] {
+        let grouped = Dictionary(grouping: styles, by: \.familyName)
         var seen = Set<String>()
         var order: [String] = []
-        for style in fontStyles {
+        for style in styles {
             if seen.insert(style.familyName).inserted {
                 order.append(style.familyName)
             }
@@ -437,7 +479,19 @@ public final class AppState: ObservableObject {
         settings.columns = entry.defaultColumns
         settings.alignment = entry.isArabic ? "right" : "left"
         settings.paragraphs = entry.defaultParagraphs
+        Self.applyPositionalDefaults(to: &settings, entry: entry)
         proofs.proofSettingsByProof[option.name] = settings
+    }
+
+    /// Seeds the Arabic/Farsi Structured Text controls with the values the
+    /// generator used to hardcode. `wordsPerForm == 0` marks settings that
+    /// predate the controls, so this runs once per proof and never
+    /// overwrites a value the user chose.
+    private static func applyPositionalDefaults(to settings: inout ProofSettings, entry: ProofRegistryEntry) {
+        guard entry.defaultWordsPerForm > 0, settings.wordsPerForm == 0 else { return }
+        settings.wordsPerForm = entry.defaultWordsPerForm
+        settings.minWordLength = 5
+        settings.maxWordLength = 14
     }
 
     private func makeDefaultProofOptions() -> [ProofOption] {
@@ -752,6 +806,30 @@ public final class AppState: ObservableObject {
         schedulePersist()
     }
 
+    /// Inserts a copy of the proof — same type and settings, fresh identity
+    /// (so no annotations and no lock) — directly below the original.
+    public func duplicateProofOption(id: ProofOption.ID) {
+        guard let index = proofs.proofOptions.firstIndex(where: { $0.id == id }) else { return }
+        let source = proofs.proofOptions[index]
+
+        let existingNames = Set(proofs.proofOptions.map(\.name))
+        var candidate = "\(source.name) copy"
+        var counter = 2
+        while existingNames.contains(candidate) {
+            candidate = "\(source.name) copy \(counter)"
+            counter += 1
+        }
+
+        let copy = ProofOption(name: candidate, baseType: source.baseType, enabled: source.enabled, order: index + 1)
+        proofs.proofOptions.insert(copy, at: index + 1)
+        for (i, _) in proofs.proofOptions.enumerated() {
+            proofs.proofOptions[i].order = i
+        }
+        proofs.proofSettingsByProof[candidate] = proofs.proofSettingsByProof[source.name]
+        proofs.selectedProof = copy.id
+        schedulePersist()
+    }
+
     public func renameProofOption(id: ProofOption.ID, to newName: String) {
         guard let index = proofs.proofOptions.firstIndex(where: { $0.id == id }) else { return }
         let oldName = proofs.proofOptions[index].name
@@ -932,6 +1010,17 @@ public final class AppState: ObservableObject {
                 flat["\(settingsKey)_sentencesPerParagraph"] = settings.sentencesPerParagraph
             }
 
+            if entry.defaultWordsPerForm > 0 {
+                flat["\(settingsKey)_wordsPerForm"] = settings.wordsPerForm
+                flat["\(settingsKey)_form_init"] = settings.formInitial
+                flat["\(settingsKey)_form_medi"] = settings.formMedial
+                flat["\(settingsKey)_form_fina"] = settings.formFinal
+            }
+
+            if entry.premadeText != nil {
+                flat["\(settingsKey)_customText"] = settings.customText
+            }
+
             if entry.hasCategories {
                 flat["\(settingsKey)_cat_uppercase_base"] = settings.categories.uppercaseBase
                 flat["\(settingsKey)_cat_lowercase_base"] = settings.categories.lowercaseBase
@@ -955,6 +1044,11 @@ public final class AppState: ObservableObject {
                     }
                     if let axisDict = settings.defaultFontAxisDict {
                         flat["\(settingsKey)_defaultFontAxisDict"] = axisDict
+                    }
+                    // Custom Text's own Fonts & Styles list (the orchestrator
+                    // leaves out the styles switched off here).
+                    for (styleKey, enabled) in settings.enabledStyleIndices {
+                        flat["\(settingsKey)_style_\(styleKey)"] = enabled
                     }
                 }
             }
@@ -1094,6 +1188,12 @@ public final class AppState: ObservableObject {
             ProofOption(id: po.id ?? UUID(), name: po.name, baseType: po.baseType, enabled: po.enabled, order: po.order)
         }
         proofs.proofSettingsByProof = data.proofSettingsByProof
+        for option in proofs.proofOptions {
+            guard let entry = proofs.registryByKey[option.baseType],
+                  var settings = proofs.proofSettingsByProof[option.name] else { continue }
+            Self.applyPositionalDefaults(to: &settings, entry: entry)
+            proofs.proofSettingsByProof[option.name] = settings
+        }
 
         if let first = proofs.proofOptions.first {
             proofs.selectedProof = first.id

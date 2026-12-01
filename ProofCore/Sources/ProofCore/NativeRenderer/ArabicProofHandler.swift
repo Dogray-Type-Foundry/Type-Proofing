@@ -8,7 +8,8 @@ struct ArCharacterSetHandler: ProofHandler {
 
     func generateProof(context: ProofContext, renderer: PDFRenderer) {
         let params = resolveParams(from: context, defaultCols: 1)
-        let contextualString = generateArabicContextualForms(cat: context.cat)
+        let contextualString = ArabicTables.characterOverview(
+            arabTyped: context.cat.arabTyped, fullCharacterSet: context.fullCharacterSet)
         if contextualString.isEmpty {
             context.diagnostics.warning("Font does not contain Arabic characters",
                                         fontPath: context.indFont, proofName: proofName)
@@ -49,26 +50,5 @@ struct ArCharacterSetHandler: ProofHandler {
             context: context,
             renderer: renderer
         )
-    }
-
-    private func generateArabicContextualForms(cat: CharacterCategories) -> String {
-        let arabicChars = cat.arabTyped
-        if arabicChars.isEmpty { return "" }
-
-        let dualJoin = Set(cat.arfaDualJoin)
-        let rightJoin = Set(cat.arfaRightJoin)
-        var result = ""
-
-        for char in arabicChars {
-            if char == "ء" {
-                result += "\(char) "
-            } else if dualJoin.contains(char) {
-                result += "\(char) \(char)\(char)\(char) "
-            } else if rightJoin.contains(char) {
-                result += "\(char) ب\(char) "
-            }
-        }
-
-        return result
     }
 }
