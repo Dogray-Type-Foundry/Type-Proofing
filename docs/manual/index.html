@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type Proofing — User Manual</title>
+<meta name="description" content="How to use Type Proofing, the font proofing app for macOS and iPad by Dogray Type Foundry.">
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+
+<nav class="rail" aria-label="Manual">
+  <div class="brand"><strong>Type Proofing</strong><span class="label">User manual · version 2.0</span></div>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the manual ( / )" aria-label="Search the manual" autocomplete="off">
+    <div class="results" id="results"></div>
+  </div>
+  <div class="toc" id="toc"></div>
+</nav>
+<button class="menu-btn" id="menu">Contents</button>
+
+<main class="doc">
+
+<header class="hero" id="top">
+  <span class="label">User manual · version 2.0 · Dogray Type Foundry</span>
+  <h1>Type Proofing</h1>
+  <p class="lead">Load your fonts and get a proofing document: character sets, spacing strings, text at every size, style comparisons and Arabic tests, laid out as a PDF and ready to mark up. For Mac and iPad.</p>
+  <div class="hero-pages">
+    <figure class="fig"><img src="img/proofs/filtered_character_set.png" alt="A Character Overview page: the capital alphabet set large" data-cap="Character Overview"></figure>
+    <figure class="fig"><img src="img/proofs/spacing_proof.png" alt="A Spacing Test page: each capital between H and O" data-cap="Spacing Test"></figure>
+    <figure class="fig"><img src="img/proofs/basic_paragraph_large.png" alt="A Structured Text page at heading size" data-cap="Structured Text (Heading)"></figure>
+    <figure class="fig"><img src="img/proofs/multi_style_comparison.png" alt="A Style Comparison page: the alphabet in six weights" data-cap="Style Comparison"></figure>
+  </div>
+  <p class="measure" style="color:var(--ink-soft);font-size:15.5px">Where the Mac and iPad differ, the text says so. Press <kbd>/</kbd> to search. Click any picture to enlarge it. Every proof page shown was made by the app with Litoral, and every screen is the app’s own.</p>
+</header>
+
+<section class="chapter" id="overview" data-part="Start" data-title="What it does">
+  <header class="head">
+    <h2>Fonts in, proofs out</h2>
+    <p class="lead">Type Proofing sets your fonts in a series of proofs and collects them in one PDF. It reads each font first, so every page uses only the characters and features that font really has.</p>
+  </header>
+  <div class="block">
+    <span class="label">How a document is built</span>
+    <svg class="diagram" viewBox="0 0 1140 250" role="img" aria-label="Fonts become styles, styles are set in each proof, proofs become pages of one PDF">
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="f"/></marker></defs>
+      <g>
+        <rect x="1" y="30" width="230" height="170" class="s"/>
+        <text x="16" y="52" font-size="11">1 · FONTS</text>
+        <text x="16" y="96" class="big" font-size="24">The files</text>
+        <text x="16" y="124" font-size="11">STATIC OR VARIABLE</text>
+        <text x="16" y="142" font-size="11">OTF · TTF · WOFF · WOFF2</text>
+        <text x="16" y="182" font-size="11">TICK TO INCLUDE</text>
+      </g>
+      <line x1="236" y1="115" x2="296" y2="115" class="s" marker-end="url(#arr)"/>
+      <g>
+        <rect x="302" y="30" width="230" height="170" class="s"/>
+        <text x="317" y="52" font-size="11">2 · STYLES</text>
+        <text x="317" y="96" class="big" font-size="24">Each position</text>
+        <text x="317" y="124" font-size="11">A STATIC FONT IS ONE STYLE</text>
+        <text x="317" y="142" font-size="11">A VARIABLE FONT IS ONE PER</text>
+        <text x="317" y="160" font-size="11">AXIS POSITION YOU SET</text>
+      </g>
+      <line x1="537" y1="115" x2="597" y2="115" class="s" marker-end="url(#arr)"/>
+      <g>
+        <rect x="603" y="30" width="230" height="170" class="as"/>
+        <text x="618" y="52" font-size="11" class="a">3 · PROOFS</text>
+        <text x="618" y="96" class="big" font-size="24">Each ticked proof</text>
+        <text x="618" y="124" font-size="11">IN THE ORDER OF THE LIST</text>
+        <text x="618" y="142" font-size="11">WITH ITS OWN SETTINGS</text>
+        <text x="618" y="182" font-size="11">SET ONCE PER STYLE</text>
+      </g>
+      <line x1="838" y1="115" x2="898" y2="115" class="s" marker-end="url(#arr)"/>
+      <g>
+        <rect x="924" y="42" width="200" height="146" class="s"/>
+        <rect x="914" y="36" width="200" height="146" class="s" style="fill:var(--paper)"/>
+        <rect x="904" y="30" width="200" height="146" class="s" style="fill:var(--paper)"/>
+        <text x="919" y="52" font-size="11">4 · PDF</text>
+        <text x="919" y="96" class="big" font-size="24">One file</text>
+        <text x="919" y="124" font-size="11">PROOF BY PROOF,</text>
+        <text x="919" y="142" font-size="11">STYLE BY STYLE</text>
+      </g>
+      <text x="1" y="236" font-size="11">PAGES ≈ STYLES × PROOFS × THE PAGES EACH PROOF NEEDS</text>
+    </svg>
+  </div>
+  <div class="cells">
+    <div><span class="label">It reads the font</span><p>Character set, OpenType features, substitutions, variable axes and named instances.</p></div>
+    <div><span class="label">It writes the text</span><p>Built-in texts, word lists in 68 languages, Wikipedia articles, or your own words.</p></div>
+    <div><span class="label">It shows you live</span><p>The preview updates as you change a setting, one proof at a time.</p></div>
+    <div><span class="label">It keeps your set-up</span><p>Fonts, proofs and settings are saved as you go and can be exported.</p></div>
+  </div>
+</section>
+
+<section class="chapter" id="quickstart" data-title="First proof">
+  <header class="head">
+    <h2>Your first proof</h2>
+    <p class="lead">Five steps from a font file to a PDF. Everything after this chapter is detail.</p>
+  </header>
+  <div class="cells steps">
+    <div><span class="label">Step 1</span><b>Add fonts</b>
+      <p>Drag font files onto the window, from the Finder on the Mac or from Files on iPad. Or use <b class="ui">Add Fonts</b> in the sidebar.</p></div>
+    <div><span class="label">Step 2</span><b>Choose proofs</b><p>Tick the proofs you want in the <b class="ui">Proofs</b> list. Drag them into the order the document should have.</p></div>
+    <div><span class="label">Step 3</span><b>Adjust</b><p>Select a proof to see its settings on the right. The preview follows every change.</p></div>
+    <div><span class="label">Step 4</span><b>Check</b><p>Scroll the preview, or switch to the grid to see all pages at once.</p></div>
+    <div><span class="label">Step 5</span><b>Generate</b>
+      <p>Click <b class="ui">Generate Final PDF</b>. On the Mac the file goes into the first font’s folder; on iPad, use the share button to send or save it.</p></div>
+  </div>
+  <div class="block">
+    <figure class="fig win">
+      <div class="fig-label"><span>The window before any font is loaded</span><span>macOS</span></div>
+      <img src="img/ui/empty.webp" alt="Type Proofing with no fonts loaded: the proof list is ready, the preview says No Fonts Loaded" loading="lazy">
+      <figcaption>The standard proofs are already in the list. The Arabic proofs join it as soon as a font with Arabic is loaded.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="chapter" id="window" data-title="The window">
+  <header class="head">
+    <h2>The window</h2>
+    <p class="lead">Fonts and proofs on the left, pages in the middle, the selected proof’s settings on the right. Point at a number to see what each part does.</p>
+  </header>
+  <div class="anatomy">
+    <div class="stage">
+      <div class="shot">
+        <img src="img/ui/main.webp" alt="The Type Proofing window on macOS with four fonts loaded">
+        <button class="zone" data-z="1" style="left:.5%;top:6.3%;width:16.2%;height:35.3%" aria-label="Fonts"><span>1</span></button>
+        <button class="zone" data-z="2" style="left:.5%;top:41.9%;width:16.2%;height:30.4%" aria-label="Proofs"><span>2</span></button>
+        <button class="zone" data-z="3" style="left:.5%;top:72.6%;width:16.2%;height:26.6%" aria-label="Output and Generate"><span>3</span></button>
+        <button class="zone" data-z="4" style="left:17%;top:6.3%;width:9.6%;height:93%" aria-label="Thumbnails"><span>4</span></button>
+        <button class="zone" data-z="5" style="left:26.9%;top:12.4%;width:52%;height:86.9%" aria-label="Preview"><span>5</span></button>
+        <button class="zone" data-z="6" style="left:38%;top:6.8%;width:30%;height:5.2%" aria-label="Toolbar"><span>6</span></button>
+        <button class="zone" data-z="7" style="left:70.8%;top:6.8%;width:8%;height:4%" aria-label="Size chip"><span>7</span></button>
+        <button class="zone" data-z="8" style="left:79.3%;top:6.3%;width:20.2%;height:93%" aria-label="Settings"><span>8</span></button>
+        <button class="zone" data-z="9" style="left:91.4%;top:.6%;width:8.2%;height:4.6%" aria-label="Share"><span>9</span></button>
+      </div>
+    </div>
+    <ol>
+      <li data-z="1"><button><b><i>1</i>Fonts</b><p>The loaded fonts, in the order they are proofed. Tick to include, drag to reorder, sort by family or weight. A variable font shows its axes here.</p></button></li>
+      <li data-z="2"><button><b><i>2</i>Proofs</b><p>The proofs that make up the document, in order. Click one to select it: the preview jumps to it and its settings open on the right.</p></button></li>
+      <li data-z="3"><button><b><i>3</i>Output and Generate</b><p>Where the PDF is saved, the page format, and the <b class="ui">Generate Final PDF</b> button with a count of fonts, proofs and variable instances.</p></button></li>
+      <li data-z="4"><button><b><i>4</i>Thumbnails</b><p>Every page of the preview, with the proof’s name above its first page. Click a page to go there.</p></button></li>
+      <li data-z="5"><button><b><i>5</i>Preview</b><p>The document as it will be. It updates on its own a moment after any change.</p></button></li>
+      <li data-z="6"><button><b><i>6</i>Toolbar</b><p>Show or hide the three panels, switch between page, grid and compare views, turn the baseline grid and the footer on or off, and zoom.</p></button></li>
+      <li data-z="7"><button><b><i>7</i>Size chip</b><p>The selected proof’s size, line height and columns at a glance.</p></button></li>
+      <li data-z="8"><button><b><i>8</i>Settings</b><p>Everything that can be changed about the selected proof. The <b class="ui">Diagnostics</b> tab lists warnings and errors from the last run.</p></button></li>
+      <li data-z="9"><button><b><i>9</i>Share</b><p>Hands the PDF to the system share sheet. The two buttons beside it are reserved for features to come.</p></button></li>
+    </ol>
+  </div>
+  <div class="split wide">
+    <div>
+      <figure class="fig plain">
+        <div class="fig-label"><span>The toolbar</span><span>Floats over the preview</span></div>
+        <img src="img/ui/toolbar.webp" alt="The floating toolbar: three capsules of buttons" style="max-width:450px">
+      </figure>
+      <table style="margin-top:18px">
+        <thead><tr><th>Group</th><th>Buttons, left to right</th></tr></thead>
+        <tbody>
+          <tr><td>Panels</td><td>Toggle sidebar · Toggle thumbnails · Toggle inspector (the settings panel)</td></tr>
+          <tr><td>View</td><td>Page view · Grid view · Compare view · Baseline grid · Show or hide footer</td></tr>
+          <tr><td>Zoom</td><td>Zoom out · the zoom percentage (10 to 800) · Zoom in · Fit to window</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h4>Panels</h4>
+      <p><b>On the Mac</b>, drag the gap between two panels to resize them. The sidebar goes from 180 to 400 points wide, the thumbnails from 100 to 260, the settings from 240 to 500. The window is never smaller than 900 × 600. You can also type a zoom percentage into the toolbar field.</p>
+      <p><b>On iPad</b>, drag the small handle on a panel’s inner edge to resize it; drag it well past its narrowest and the panel closes. A quick sideways flick hides a panel, and a drag in from the screen edge brings it back. See <a href="#ipad">On iPad</a> for the gestures.</p>
+      <div class="note"><span class="label">Good to know</span>The app has one window and, in this version, no keyboard shortcuts of its own. The File menu holds four commands: <b class="ui">Import Settings…</b>, <b class="ui">Export Settings…</b>, <b class="ui">Reset Settings</b> and <b class="ui">Reset Fonts</b>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="fonts" data-title="Fonts">
+  <header class="head">
+    <h2>Fonts</h2>
+    <p class="lead">Each ticked font is set in every proof. The order of the list is the order in the document, and the first ticked font supplies the feature list and the samples in the settings.</p>
+  </header>
+  <div class="split aside">
+    <div>
+      <figure class="fig narrow">
+        <div class="fig-label"><span>The fonts section</span></div>
+        <img src="img/ui/sidebar-fonts.webp" alt="Fonts section of the sidebar with a sort bar, two static fonts and two variable fonts with weight axes" loading="lazy">
+      </figure>
+    </div>
+    <div>
+      <h4>Adding fonts</h4>
+      <ul>
+        <li>Drag font files onto the font list, or anywhere on the window: from the Finder on the Mac, from Files on iPad.</li>
+        <li>Or use <b class="ui">Add Fonts</b> and choose one or more files.</li>
+        <li>On iPad you can also open a font from Files with Type Proofing.</li>
+      </ul>
+      <dl class="rows">
+        <div><dt>Formats</dt><dd><code>.otf</code> <code>.ttf</code> <code>.woff</code> <code>.woff2</code>, static or variable. The file picker also accepts <code>.ttc</code> collections; dragging does not.</dd></div>
+        <div><dt>Tick box</dt><dd>Include or leave out a font without removing it. A font left out is dimmed.</dd></div>
+        <div><dt>Grip ≡</dt><dd>Drag a row onto another to reorder. A line shows where it will land.</dd></div>
+        <div><dt>VF badge</dt><dd>Marks a variable font. Its axes appear under its name.</dd></div>
+        <div><dt>Remove ⊗</dt><dd>Removes the font from the list at once. The file itself is untouched.</dd></div>
+      </dl>
+      <h4>Sorting</h4>
+      <p>The bar above the list sorts the fonts. Click <b class="ui">⊕</b> and pick <b class="ui">Family</b>, <b class="ui">Weight</b>, <b class="ui">Width</b>, <b class="ui">Slant</b> or <b class="ui">Optical Size</b>. Each choice becomes a chip: its arrow flips between ascending and descending, its × removes it, and dragging one chip onto another changes which comes first. Family then Weight gives the order of a type specimen.</p>
+      <div class="note"><span class="label">If a font goes missing</span>The app remembers where each file is. If a file has been moved, renamed or deleted when the app next opens, that font is dropped from the list without a message. Add it again from its new place. On iPad the same happens after the app is reinstalled, because access to files outside the app has to be granted again.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="axes" data-title="Variable fonts">
+  <header class="head">
+    <h2>Variable fonts</h2>
+    <p class="lead">A variable font is proofed at the positions you mark on its axes. One handle means one style; every handle you add is another style in every proof.</p>
+  </header>
+  <div class="split even">
+    <div>
+      <span class="label">Try it: a weight axis from 100 to 900</span>
+      <div class="axis-bar"><span id="axis-values"></span><span><button id="axis-plus" aria-label="Add a position">+</button> <button id="axis-minus" aria-label="Remove the selected position">−</button></span></div>
+      <div class="axis" id="axis"></div>
+      <p id="axis-count" style="font-size:15.5px"></p>
+      <div class="samples" id="axis-samples"></div>
+      <p style="font-size:14px;color:var(--ink-soft)">Set in Sets Grotesk, the variable font this manual uses, whose weight axis really does run from 100 to 900.</p>
+    </div>
+    <div>
+      <dl class="rows">
+        <div><dt>Handle</dt><dd>Drag it to change the value. Click it to select it; it grows wider.</dd></div>
+        <div><dt>Plus +</dt><dd>Adds a handle in the middle of the widest gap. If a named instance is close by, the new handle snaps to it.</dd></div>
+        <div><dt>Minus −</dt><dd>Removes the selected handle, or the one added last. One handle always remains.</dd></div>
+        <div><dt>Orange marks</dt><dd>The font’s named instances on this axis.</dd></div>
+        <div><dt>Number</dt><dd>Click the number under a handle to type an exact value, then press Return. It stays inside the axis range.</dd></div>
+      </dl>
+      <p style="margin-top:1em">With several axes the positions multiply: three weights and two widths make six styles. The count at the foot of the sidebar shows the total, and the app warns you once it reaches 40.</p>
+      <div class="note"><span class="label">Named instances or your positions</span>The Style Comparison proof can list a variable font’s <b class="ui">Named Instances</b> instead of the positions you set here. See <a href="#comparison">Style comparison</a>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="prooflist" data-part="Proofs" data-title="The proof list">
+  <header class="head">
+    <h2>The proof list</h2>
+    <p class="lead">The document is the ticked proofs, from top to bottom. A proof can be in the list more than once, each copy with its own name and settings.</p>
+  </header>
+  <div class="split aside">
+    <div>
+      <div class="fig-row">
+        <figure class="fig narrow"><div class="fig-label"><span>Proofs</span></div><img src="img/ui/sidebar-proofs.webp" alt="The proofs list with 25 proofs, Custom Text selected" loading="lazy" style="max-width:250px"></figure>
+      </div>
+    </div>
+    <div>
+      <dl class="rows">
+        <div><dt>Click</dt><dd>Selects the proof. The preview scrolls to it and its settings open.</dd></div>
+        <div><dt>Tick box</dt><dd>Puts the proof in the document or takes it out. Only that proof is redrawn.</dd></div>
+        <div><dt>Double-click</dt><dd>Renames the proof. Return keeps the name, Escape cancels. The name is printed in the page footer.</dd></div>
+        <div><dt>Grip ≡</dt><dd>Drag to reorder.</dd></div>
+        <div><dt>Remove ⊗</dt><dd>Deletes the proof and its settings.</dd></div>
+        <div><dt>Add Proof</dt><dd>Opens the list of proof types. Click one to add it at the end.</dd></div>
+      </dl>
+      <h4>The menu on a proof</h4>
+      <p>Right-click a proof, or touch and hold it on iPad, for more:</p>
+      <table>
+        <tbody>
+          <tr><td><b class="ui">Duplicate</b></td><td>A copy with the same settings, to proof the same thing two ways: two sizes, two languages, two sets of features.</td></tr>
+          <tr><td><b class="ui">Disable</b> / <b class="ui">Enable</b></td><td>The same as the tick box.</td></tr>
+          <tr><td><b class="ui">Move to Top</b> / <b class="ui">Move to Bottom</b></td><td>Jumps the proof to either end of the list.</td></tr>
+          <tr><td><b class="ui">Clear Annotations</b></td><td>Only on a proof with Pencil markup. See <a href="#annotations">Annotations</a>.</td></tr>
+          <tr><td><b class="ui">Delete</b></td><td>Removes the proof.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="split aside">
+    <div>
+      <figure class="fig narrow"><div class="fig-label"><span>Add Proof</span></div><img src="img/ui/pop-addproof.webp" alt="The Add Proof list, grouped Latin, Arabic and Custom" loading="lazy"></figure>
+    </div>
+    <div>
+      <h4>Adding proofs</h4>
+      <p><b class="ui">Add Proof</b> lists the types in three groups, <b class="ui">Latin</b>, <b class="ui">Arabic</b> and <b class="ui">Custom</b>, each with its starting size and columns. A new proof takes the type’s name, numbered if that name is already in the list.</p>
+      <div class="note"><span class="label">Arabic proofs</span>Proofs for the Arabic script are shown, in the list and in <b class="ui">Add Proof</b>, only while at least one loaded font supports Arabic. They are not lost when you remove that font: they come back with the next one.</div>
+      <div class="note"><span class="label">Many proofs</span>From 12 ticked proofs up, the sidebar notes how many are enabled. It is a reminder that the document is getting long, nothing more.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="proofs" data-title="Proof types">
+  <header class="head">
+    <h2>Proof types</h2>
+    <p class="lead">Twenty-five proofs, each asking a different question of the font. The pages are the first page of each, made with Litoral Regular at the default settings unless a note says otherwise.</p>
+  </header>
+  <div class="cat-bar">
+    <div class="chips" id="cat-chips">
+      <button data-g="all">All</button><button data-g="latin">Latin</button><button data-g="compare">Custom &amp; comparison</button><button data-g="arabic">Arabic script</button>
+    </div>
+    <span class="label" id="cat-count" style="margin:0"></span>
+  </div>
+  <div id="catalogue"></div>
+</section>
+
+<section class="chapter" id="settings-by-proof" data-title="Settings by proof">
+  <header class="head">
+    <h2>Settings by proof</h2>
+    <p class="lead">The settings panel shows only what a proof can use. This is the whole picture.</p>
+  </header>
+  <div class="block scroll-x"><table class="matrix" id="matrix"></table></div>
+</section>
+
+<section class="chapter" id="settings" data-title="Settings">
+  <header class="head">
+    <h2>Settings</h2>
+    <p class="lead">Select a proof and its settings appear on the right, in groups that fold away when you click their heading. Every setting belongs to that one proof.</p>
+  </header>
+  <div class="split aside">
+    <div>
+      <figure class="fig narrow tall"><div class="fig-label"><span>Auto-Generated Text</span><span>All four groups</span></div><img src="img/ui/insp-generative-es.webp" alt="Settings of the Auto-Generated Text proof: Typography, Layout, Paragraph and Text Generation" loading="lazy"></figure>
+    </div>
+    <div>
+      <h4>Typography</h4>
+      <table class="kv"><tbody>
+        <tr><td><b class="ui">Size</b></td><td>4 to 200 pt.</td></tr>
+        <tr><td><b class="ui">Auto-size</b></td><td>Character Overview: fit each category on one page. Style Comparison: fit the longest line.</td></tr>
+        <tr><td><b class="ui">Line Height</b></td><td>0.5 to 5 em, in steps of 0.05. 1.2 means 120% of the size.</td></tr>
+        <tr><td><b class="ui">Tracking</b></td><td>−20 to 100, in steps of 0.1.</td></tr>
+      </tbody></table>
+      <h4>Layout</h4>
+      <table class="kv"><tbody>
+        <tr><td><b class="ui">Columns</b></td><td>1 to 6.</td></tr>
+        <tr><td><b class="ui">Column Gap</b></td><td>0 to 100 pt.</td></tr>
+        <tr><td><b class="ui">Alignment</b></td><td>Left, centre, right or justified. Arabic proofs start right-aligned.</td></tr>
+        <tr><td><b class="ui">Direction</b></td><td>Left to right, right to left, or <b class="ui">Auto</b>, which follows the script of the text.</td></tr>
+        <tr><td><b class="ui">Hyphenation</b></td><td>On the Structured Text, Style Pairing, Auto-Generated Text and Practical Figures proofs.</td></tr>
+        <tr><td><b class="ui">Hanging Punctuation</b></td><td>Shown when a loaded font carries optical-bounds data (the <code>opbd</code> feature).</td></tr>
+      </tbody></table>
+      <h4>Paragraph</h4>
+      <table class="kv"><tbody>
+        <tr><td><b class="ui">Paragraphs</b></td><td>1 to 20.</td></tr>
+        <tr><td><b class="ui">Indent</b></td><td>First-line indent, 0 to 10 em.</td></tr>
+        <tr><td><b class="ui">Spacing</b></td><td>Space between paragraphs, 0 to 5 em.</td></tr>
+      </tbody></table>
+      <p style="margin-top:1em">Text Generation has its own chapter: <a href="#textgen">Generated text</a>. Categories, text boxes and style lists are described with the proofs that have them.</p>
+      <div class="note"><span class="label">Changing a number</span>Type it, click the small arrows, or drag the setting’s name left and right to scrub the value. On the Mac, hold Shift while dragging for big steps, Option for fine ones.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="features" data-title="OpenType features">
+  <header class="head">
+    <h2>OpenType features</h2>
+    <p class="lead">Each proof has its own set of features. Click a pill to switch a feature on or off for that proof only.</p>
+  </header>
+  <div class="split aside">
+    <div>
+      <figure class="fig narrow"><div class="fig-label"><span>Feature pills</span><span>Character Overview</span></div><img src="img/ui/insp-filtered_character_set.webp" alt="Character Overview settings with category tick boxes and a grid of OpenType feature pills" loading="lazy"></figure>
+    </div>
+    <div>
+      <p>The pills list the features found in the fonts. A filled pill is on. Each shows its four-letter tag, the name the designer gave it if it is a stylistic set, and a small live sample set in the first ticked font with that feature applied.</p>
+      <p>Features that fonts normally have on, such as <code>kern</code>, <code>liga</code>, <code>calt</code>, <code>mark</code>, <code>mkmk</code>, <code>locl</code>, <code>ccmp</code> and <code>rlig</code>, start filled. Whatever differs from the usual is printed in the page footer, so a proof always says how it was set.</p>
+      <dl class="rows">
+        <div><dt>Two versions</dt><dd>To see a text with and without a feature, duplicate the proof and switch the feature in the copy.</dd></div>
+        <div><dt>Spacing Test</dt><dd><code>kern</code> is shown as “kern (off)” and cannot be switched on: the proof is about sidebearings.</dd></div>
+        <div><dt>Inside a text</dt><dd>In Custom Text, markup can switch a feature for a few words only. See <a href="#markup">Markup</a>.</dd></div>
+        <div><dt>What they replace</dt><dd>The <a href="#substitution">Substitution Overview</a> proof shows every glyph a feature changes.</dd></div>
+      </dl>
+      <div class="note"><span class="label">Categories</span>The Character Overview, Spacing Test and Style Comparison proofs have tick boxes for <b class="ui">Uppercase</b>, <b class="ui">Lowercase</b>, <b class="ui">Numbers &amp; Symbols</b>, <b class="ui">Punctuation</b> and <b class="ui">Accented</b>. Accented is off to begin with; a font with many accented letters makes it a long section.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="textgen" data-part="Text" data-title="Generated text">
+  <header class="head">
+    <h2>Generated text</h2>
+    <p class="lead">Text is assembled from lists of real words, most frequent first, using only words the font can spell. A font with forty glyphs still gets a page of readable text.</p>
+  </header>
+  <div class="split">
+    <div>
+      <figure class="fig"><div class="fig-label"><span>Auto-Generated Text in Spanish</span></div><img src="img/proofs/generative_es.png" alt="A page of generated Spanish text in two columns" loading="lazy"></figure>
+      <div class="note"><span class="label">Built-in or generated</span>Structured Text uses a built-in text when the font has the whole basic Latin alphabet, and generates one only when letters are missing. Auto-Generated Text, Style Pairing and Version Comparison always generate.</div>
+    </div>
+    <div>
+      <span class="label">The Text Generation group</span>
+      <table><tbody>
+        <tr><td><b class="ui">Language</b></td><td>One of 68 word lists, from Albanian to Zulu, among them 13 in the Arabic script.</td></tr>
+        <tr><td><b class="ui">Length (paragraphs)</b></td><td>1 to 20. Shown where the proof has no Paragraph group.</td></tr>
+        <tr><td><b class="ui">Sentence Length</b></td><td>Words per sentence, 5 (short) to 30 (long).</td></tr>
+        <tr><td><b class="ui">Paragraph Density</b></td><td>Sentences per paragraph, 1 (sparse) to 10 (dense).</td></tr>
+        <tr><td><b class="ui">Word Diversity</b></td><td>From <b class="ui">Common</b>, the everyday words, to <b class="ui">Diverse</b>, which reaches further down the list.</td></tr>
+        <tr><td><b class="ui">Vocabulary Size</b></td><td>Use only the most frequent words: 100 to 10,000. 0 uses the whole list.</td></tr>
+        <tr><td><b class="ui">Min Word Length</b></td><td>1 to 20 letters.</td></tr>
+        <tr><td><b class="ui">Max Word Length</b></td><td>Up to 30 letters. 0 sets no limit.</td></tr>
+        <tr><td><b class="ui">Focus Character</b></td><td>A character to favour, to see one letter in many surroundings.</td></tr>
+        <tr><td><b class="ui">Bias Strength</b></td><td>How strongly to favour it. Appears once a focus character is typed, starting at 0.5.</td></tr>
+      </tbody></table>
+      <p style="margin-top:1em">The text is the same every time for the same settings, so two proofs made a week apart can be laid side by side.</p>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="custom" data-title="Custom text">
+  <header class="head">
+    <h2>Custom text</h2>
+    <p class="lead">The Custom Text proof sets whatever you give it: a paragraph from a client, a list of trouble words, a title page. Add as many as you need.</p>
+  </header>
+  <div class="block">
+    <figure class="fig win"><div class="fig-label"><span>A Custom Text proof with markup</span><span>macOS</span></div><img src="img/ui/win-custom_text.webp" alt="The window with a Custom Text proof selected, showing sample buttons, the text box, markup and style list" loading="lazy"></figure>
+  </div>
+  <div class="split even">
+    <div>
+      <span class="label">Sample Text buttons</span>
+      <p>Each button replaces what is in the text box.</p>
+      <table><tbody>
+        <tr><td><b class="ui">Pangrams</b></td><td>Eight English pangrams.</td></tr>
+        <tr><td><b class="ui">Kerning</b></td><td>Strings of difficult pairs.</td></tr>
+        <tr><td><b class="ui">Numerals</b></td><td>Figures, currency, fractions, superiors and inferiors.</td></tr>
+        <tr><td><b class="ui">Punctuation</b></td><td>The practical punctuation text.</td></tr>
+        <tr><td><b class="ui">Diacritics</b></td><td>Accented words and accented alphabets.</td></tr>
+        <tr><td><b class="ui">Random Words</b></td><td>Words the first ticked font can spell.</td></tr>
+        <tr><td><b class="ui">Wikipedia</b></td><td>An article in the language you choose. See <a href="#wikipedia">Wikipedia</a>.</td></tr>
+        <tr><td><b class="ui">Clipboard</b></td><td>Whatever text you last copied.</td></tr>
+      </tbody></table>
+    </div>
+    <div>
+      <span class="label">Which styles set it</span>
+      <dl class="rows">
+        <div><dt>Fonts &amp; Styles</dt><dd>Lists every style the proof is set in: each ticked font, and each axis position of a variable font. Untick the ones to leave out of this proof. The rest of the document is not affected.</dd></div>
+        <div><dt>Generate Once</dt><dd>Sets the text a single time instead of once per style. A <b class="ui">Default Font</b> menu appears: <b class="ui">Auto (first font)</b> or any loaded style.</dd></div>
+        <div><dt>Enable Markup</dt><dd>Reads the text as markup. The <b class="ui">?</b> beside it opens a summary of the syntax.</dd></div>
+        <div><dt>Direction</dt><dd>On <b class="ui">Auto</b>, text that begins with an Arabic or Hebrew letter is set right to left. Set <b class="ui">Alignment</b> to right as well for a right-hand margin.</dd></div>
+      </dl>
+      <div class="note"><span class="label">Careful</span>With every style unticked there is nothing to set, and the proof reports “No content generated”.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="markup" data-title="Markup">
+  <header class="head">
+    <h2>Markup</h2>
+    <p class="lead">A few marks in the text change style, size, colour, axis values and features for a word or a line. Tick <b class="ui">Enable Markup</b> in a Custom Text proof to use them.</p>
+  </header>
+  <div class="split even">
+    <div>
+      <span class="label">Whole lines</span>
+      <table><tbody>
+        <tr><td><code># Heading</code></td><td>A heading at 2.5 times the proof’s size.</td></tr>
+        <tr><td><code>## Subheading</code></td><td>A heading at 1.8 times the size.</td></tr>
+        <tr><td><code>#pagebreak()</code></td><td>Starts a new page.</td></tr>
+        <tr><td><code>#colbreak()</code></td><td>Starts a new column.</td></tr>
+      </tbody></table>
+      <p style="font-size:15px;margin-top:.8em">A heading needs a space after the <code>#</code> and never grows past 90 pt. The breaks must be alone on their line, written exactly so. Markup inside a heading is not read.</p>
+      <span class="label" style="margin-top:22px">Within a line</span>
+      <table><tbody>
+        <tr><td><code>*italic*</code></td><td>Italic.</td></tr>
+        <tr><td><code>**bold**</code></td><td>Bold.</td></tr>
+        <tr><td><code>***both***</code></td><td>Bold italic.</td></tr>
+        <tr><td><code>[text]{…}</code></td><td>A span with attributes, listed on the right.</td></tr>
+        <tr><td><code>\*</code></td><td>A backslash keeps <code>\ * # [ ] { }</code> as plain characters.</td></tr>
+      </tbody></table>
+      <p style="font-size:15px;margin-top:.8em">Marks open and close on the same line and do not nest.</p>
+    </div>
+    <div>
+      <span class="label">Attributes for [text]{…}</span>
+      <table><tbody>
+        <tr><td><code>size:24</code></td><td>Size in points. The line height follows.</td></tr>
+        <tr><td><code>wght:700</code></td><td>A variable axis value. <code>wght</code>, <code>wdth</code>, <code>opsz</code>, <code>ital</code> and <code>slnt</code> are understood.</td></tr>
+        <tr><td><code>style:Bold</code></td><td>Another loaded font of the same family, by style name. Quote names with spaces: <code>style:"Bold Italic"</code>.</td></tr>
+        <tr><td><code>feat:smcp,onum</code></td><td>OpenType features on. A minus switches one off: <code>feat:-liga</code>.</td></tr>
+        <tr><td><code>color:#D00</code></td><td>A colour as three or six hex digits.</td></tr>
+        <tr><td><code>tracking:2</code></td><td>Tracking for the span.</td></tr>
+      </tbody></table>
+      <p style="font-size:15px;margin-top:.8em">Combine them with commas: <code>[text]{size:18, wght:600, color:#333}</code>. Anything not given stays as the proof has it. An attribute the app doesn’t know is ignored.</p>
+      <div class="note"><span class="label">No faked styles</span>Bold and italic are real fonts. In a variable font, bold is <code>wght</code> 700 and italic is <code>ital</code> 1 or <code>slnt</code> −12. Otherwise the app looks for a loaded font of the same family named Bold or Italic. If there is none, the text stays as it is.</div>
+    </div>
+  </div>
+  <div class="block">
+    <span class="label">Try it</span>
+    <p class="measure">Type on the left. The right shows how the app reads it, set in this manual’s typeface. Sets Grotesk has no italic, so your browser slants one here; the app never fakes a style.</p>
+  </div>
+  <div class="play">
+    <textarea id="mk-src" spellcheck="false" aria-label="Markup source"></textarea>
+    <div class="out" id="mk-out" aria-live="polite"></div>
+  </div>
+  <div class="play-bar">
+    <div class="chips"><button data-sample="basics" aria-pressed="true">Basics</button><button data-sample="spans">Spans</button><button data-sample="breaks">Breaks</button></div>
+    <label class="label" style="margin:0;display:flex;align-items:center;gap:10px">Size <input type="range" id="mk-size" min="10" max="28" value="16" style="width:140px"> <span id="mk-size-out">16 pt</span></label>
+  </div>
+  <div class="block">
+    <figure class="fig" style="max-width:760px"><div class="fig-label"><span>The same kind of text, set by the app</span><span>Custom Text · 18 pt · 2 columns</span></div><img src="img/proofs/custom_markup.png" alt="A marked-up Custom Text page with headings, italic, bold, small caps, oldstyle figures, colour and a column break" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="chapter" id="wikipedia" data-title="Wikipedia">
+  <header class="head">
+    <h2>Wikipedia</h2>
+    <p class="lead">Real text in almost any language: the <b class="ui">Wikipedia</b> button fetches an article from any of Wikipedia’s open editions and puts it in the text box.</p>
+  </header>
+  <div class="split aside">
+    <div>
+      <figure class="fig narrow"><div class="fig-label"><span>The Wikipedia panel</span></div><img src="img/ui/pop-wikipedia.webp" alt="Wikipedia panel with a Language row, a length picker, a search field and a Random button" loading="lazy" style="max-width:340px"></figure>
+    </div>
+    <div>
+      <ol>
+        <li>In a Custom Text or Version Comparison proof, click <b class="ui">Wikipedia</b> under <b class="ui">Sample Text</b>.</li>
+        <li>Click <b class="ui">Language</b> and choose one. The filter finds a language by its English name, its own name or its code.</li>
+        <li>Choose a length: <b class="ui">Excerpt</b> (about 2,000 characters), <b class="ui">Long</b> (about 8,000) or <b class="ui">Whole Article</b>. The text is cut at the end of a paragraph.</li>
+        <li>Type a subject and press Return, then click a result. Or click <b class="ui">Random</b> for the longest of ten random articles in that language.</li>
+      </ol>
+      <dl class="rows">
+        <div><dt>Searching</dt><dd>You search by English title whatever the language, and the article is fetched in the language you chose. Each result shows its title there, or “No … version” when that edition has none.</dd></div>
+        <div><dt>What you get</dt><dd>Running text only: headings, and the closing lists of references and links, are left out.</dd></div>
+        <div><dt>Remembered</dt><dd>The language and length stay as you left them.</dd></div>
+        <div><dt>Needs</dt><dd>An internet connection. Without one the panel says “Couldn’t reach Wikipedia.”</dd></div>
+      </dl>
+      <div class="note"><span class="label">Credit</span>Wikipedia text is licensed CC BY-SA 4.0. If a proof leaves your studio, credit the article.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="arabic" data-title="Arabic script">
+  <header class="head">
+    <h2>Arabic script</h2>
+    <p class="lead">Twelve proofs for fonts with Arabic: every joining form, marks, lam-alef, figures, mixed setting with Latin, and text in 13 languages.</p>
+  </header>
+  <div class="split even">
+    <div>
+      <span class="label">Structured Text, letter by letter</span>
+      <p>The Arabic and Farsi Structured Text proofs give each letter of the alphabet a line: the letter, then words with it in each joining position.</p>
+      <div class="forms" dir="rtl" lang="ar">
+        <div><span class="label" dir="ltr">Initial</span><b>عـ</b><span>عين</span></div>
+        <div><span class="label" dir="ltr">Medial</span><b>ـعـ</b><span>بعد</span></div>
+        <div><span class="label" dir="ltr">Final</span><b>ـع</b><span>ربيع</span></div>
+      </div>
+      <p style="font-size:15px">Arabic reads from the right, so the initial form is the rightmost.</p>
+      <table><tbody>
+        <tr><td><b class="ui">Language</b></td><td>Arabic, Farsi, Urdu, Pashto, Sindhi, Uyghur, Central Kurdish (Sorani), Kashmiri, Western Punjabi, Moroccan Arabic, South Azerbaijani, Gilaki or Mazandarani. The alphabet follows the language.</td></tr>
+        <tr><td><b class="ui">Words per Form</b></td><td>1 to 12 words for each position. The heading proofs start at 4, the text proofs at 6.</td></tr>
+        <tr><td><b class="ui">Min</b> / <b class="ui">Max Word Length</b></td><td>5 to 14 letters to begin with.</td></tr>
+        <tr><td><b class="ui">Initial</b>, <b class="ui">Medial</b>, <b class="ui">Final forms</b></td><td>Untick a position to leave it out.</td></tr>
+      </tbody></table>
+      <div class="note"><span class="label">Names stay</span>A proof keeps its name when you change its language: “Ar Structured Text” set to Urdu is still called that until you rename it. Double-click the name to change it.</div>
+    </div>
+    <div>
+      <figure class="fig"><div class="fig-label"><span>Ar Structured Text (Heading) set to Urdu</span></div><img src="img/proofs/urdu_structured.png" alt="A page of Urdu structured text, one line per letter" loading="lazy"></figure>
+      <figure class="fig narrow tall"><div class="fig-label"><span>Its settings, with Language set to Urdu</span></div><img src="img/ui/insp-urdu.webp" alt="Settings of an Arabic Structured Text proof: Text Generation with Language Urdu, Words per Form, word lengths and the three form tick boxes" loading="lazy"></figure>
+    </div>
+  </div>
+  <div class="block">
+    <table>
+      <thead><tr><th>To check</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td>That every letter has its forms and they join</td><td><a href="#proof-ar_character_set">Ar Character Overview</a></td></tr>
+        <tr><td>Lam-alef and other ligatures</td><td><a href="#proof-ar_ligatures">Ar Lam-Alef &amp; Ligatures</a></td></tr>
+        <tr><td>Each letter in real words, by position</td><td><a href="#proof-ar_paragraph_large">Ar / Fa Structured Text</a>, at heading and text size</td></tr>
+        <tr><td>Mark positioning in text</td><td><a href="#proof-ar_vocalization_paragraph_small">Ar Vowel Marks</a></td></tr>
+        <tr><td>Mark positioning on every base</td><td><a href="#proof-ar_mark_combinations">Ar Mark Combinations</a></td></tr>
+        <tr><td>Balance with the Latin</td><td><a href="#proof-ar_lat_mixed_paragraph_small">Ar-Latin Mixed</a></td></tr>
+        <tr><td>Arabic, Farsi and Urdu figures</td><td><a href="#proof-ar_numbers_small">Ar Numerals</a></td></tr>
+        <tr><td>Texture across all shapes</td><td><a href="#proof-ar_generative_paragraph_small">Ar / Fa All Combinations</a></td></tr>
+      </tbody>
+    </table>
+    <p class="measure" style="margin-top:1em">For running text in another language, set an <b class="ui">Auto-Generated Text</b> proof to that language: with an Arabic-script language it is set right to left on its own. Or fetch an article with <a href="#wikipedia">Wikipedia</a> into a Custom Text proof.</p>
+  </div>
+</section>
+
+<section class="chapter" id="comparison" data-part="Compare" data-title="Style comparison">
+  <header class="head">
+    <h2>Style comparison</h2>
+    <p class="lead">One line, every style, stacked. The quickest way to see whether a family steps evenly from light to heavy.</p>
+  </header>
+  <div class="split even">
+    <div>
+      <figure class="fig"><div class="fig-label"><span>Style Comparison</span><span>Six weights of Litoral</span></div><img src="img/proofs/multi_style_comparison.png" alt="The uppercase alphabet set in six weights, one above the other" loading="lazy"></figure>
+      <p style="margin-top:1em">The proof makes a block for each ticked category and one for each line you type under <b class="ui">Custom Text</b>. It needs at least two styles: two fonts, or one variable font.</p>
+      <dl class="rows">
+        <div><dt>Auto-size</dt><dd>One size for the whole proof: the largest at which the longest line fits in every style.</dd></div>
+        <div><dt>Show fallback glyphs</dt><dd>Normally a character a style lacks is left out of that style’s line. Tick this to keep it, drawn in a system font, so the gap is visible.</dd></div>
+      </dl>
+    </div>
+    <div>
+      <figure class="fig narrow tall"><div class="fig-label"><span>Fonts &amp; Styles</span></div><img src="img/ui/insp-multi_style_comparison.webp" alt="Style Comparison settings with the Named Instances and Custom Positions switch and a list of styles by family" loading="lazy"></figure>
+      <h4>Which styles</h4>
+      <p>Styles are listed by family, each with a tick box; the box on the family ticks or unticks them all. With a variable font loaded, a switch chooses where its styles come from:</p>
+      <dl class="rows">
+        <div><dt>Named Instances</dt><dd>The instances the designer named: Thin, Light, Regular and so on.</dd></div>
+        <div><dt>Custom Positions</dt><dd>The positions you set on the axes in the sidebar.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="pairing" data-title="Style pairing">
+  <header class="head">
+    <h2>Style pairing</h2>
+    <p class="lead">A regular rarely appears alone. This proof switches between two styles every one to four words, so you see them the way a reader will.</p>
+  </header>
+  <div class="split even">
+    <div>
+      <span class="label">Try it</span>
+      <div class="ctl"><span>Second style</span><select id="mix-kind"><option value="bold">Bold</option><option value="italic">Italic</option></select><span></span></div>
+      <div class="ctl"><span>Regular</span><input type="range" id="mix-a" min="0" max="100" value="70"><output id="mix-a-out"></output></div>
+      <div class="ctl"><span id="mix-b-name">Bold</span><input type="range" id="mix-b" min="0" max="100" value="30"><output id="mix-b-out"></output></div>
+      <div class="mix" id="mix-out"></div>
+      <p style="font-size:15px;margin-top:.8em">The sliders are the weights of a manual pairing: each style’s share of the words. The pattern of switches is fixed, so the same settings always give the same page.</p>
+    </div>
+    <div>
+      <figure class="fig narrow"><div class="fig-label"><span>Pairing set to Manual</span></div><img src="img/ui/insp-pairing-crop.webp" alt="Pairing section in Manual mode with one pairing of Litoral Regular at 70 percent and Litoral Bold at 30 percent" loading="lazy" data-full="img/ui/insp-pairing-manual.webp"></figure>
+    </div>
+  </div>
+  <div class="split even">
+    <div>
+      <span class="label">Automatic</span>
+      <p>The app pairs each style with its natural partner and prints the pair in the footer.</p>
+      <table>
+        <thead><tr><th>Loaded</th><th>Paired as</th></tr></thead>
+        <tbody>
+          <tr><td>Regular and Bold of a family</td><td>Regular + Bold</td></tr>
+          <tr><td>An upright and the italic of the same weight</td><td>Upright + Italic</td></tr>
+          <tr><td>A variable font with an <code>ital</code> or <code>slnt</code> axis</td><td>The upright with the italic or slanted end</td></tr>
+          <tr><td>A variable font set at a regular and a bold weight</td><td>The weight between 600 and 800 with the one nearest 400</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:15px;margin-top:.8em">Each pair appears once. A bold is only paired with a regular you have actually set: the app does not invent one.</p>
+    </div>
+    <div>
+      <span class="label">Manual</span>
+      <p>Switch <b class="ui">Pairing</b> to <b class="ui">Manual</b> to build your own mixes.</p>
+      <dl class="rows">
+        <div><dt>Add Pairing</dt><dd>A new mix. Each one becomes its own section of the proof.</dd></div>
+        <div><dt>Style rows</dt><dd>Two to four styles per mix, chosen from every loaded style. <b class="ui">Add Style</b> adds a row; the ⊖ removes one.</dd></div>
+        <div><dt>Slider</dt><dd>That style’s weight in the mix. The percentage beside it is its share of the words.</dd></div>
+        <div><dt>Bin</dt><dd>Deletes the mix.</dd></div>
+      </dl>
+      <p style="font-size:15px;margin-top:.8em">A style that is no longer loaded is shown as “(missing)” until you choose another.</p>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="version" data-title="Version comparison">
+  <header class="head">
+    <h2>Version comparison</h2>
+    <p class="lead">What changed since the last release? The old font is printed in red, the new one over it in blue. Where they agree you read black.</p>
+  </header>
+  <div class="block">
+    <figure class="fig"><div class="fig-label"><span>Two versions of Litoral Regular, enlarged</span><span>Old in red · new in blue</span></div><img src="img/proofs/version_zoom.webp" alt="Enlarged text where red and blue fringes show small differences between two versions of a font" loading="lazy"></figure>
+  </div>
+  <div class="split even">
+    <div>
+      <ol>
+        <li>Load the <em>new</em> font as usual.</li>
+        <li>Tick <b class="ui">Version Comparison</b> in the proof list. It is off to begin with.</li>
+        <li>In its settings, under <b class="ui">Baseline Font (old version)</b>, click <b class="ui">Browse…</b> and choose the old font file.</li>
+        <li>Leave <b class="ui">Custom Text</b> empty for generated text, or type or fetch your own.</li>
+      </ol>
+      <div class="note"><span class="label">Until a baseline is chosen</span>The proof has nothing to compare and the Diagnostics tab says “No baseline font chosen — pick an old-version font to compare against”.</div>
+    </div>
+    <div>
+      <dl class="rows">
+        <div><dt>How it is set</dt><dd>Lines are broken with the old font. Each line is then set again in the new font from the same starting point, so a change in spacing or kerning drifts along the line instead of re-flowing the paragraph.</dd></div>
+        <div><dt>Variable fonts</dt><dd>The old font is set at the same axis position as the new one, like for like.</dd></div>
+        <div><dt>Footer</dt><dd>Names both files: old (red) and new (blue).</dd></div>
+        <div><dt>Reading it</dt><dd>A red edge is something the old font had and the new one lacks; a blue edge is new. A steady drift to one side means spacing changed; a fringe on one letter means its outline did.</dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="block">
+    <figure class="fig win"><div class="fig-label"><span>Version Comparison in the window</span><span>macOS</span></div><img src="img/ui/win-version_comparison.webp" alt="The window with a Version Comparison proof selected: the baseline font chooser and text controls on the right" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="chapter" id="substitution" data-title="Substitutions">
+  <header class="head">
+    <h2>Substitutions</h2>
+    <p class="lead">The Substitution Overview lists what each OpenType feature does: every glyph it replaces, and what with.</p>
+  </header>
+  <div class="split wide">
+    <div>
+      <figure class="fig"><div class="fig-label"><span>Substitution Overview</span><span>28 pt · 5 columns</span></div><img src="img/proofs/substitution_overview.png" alt="A table of glyph substitutions, each shown as source, arrow, result" loading="lazy"></figure>
+    </div>
+    <div>
+      <p>Each feature gets a heading with its tag and, for a stylistic set, the name the designer gave it. Under it, one entry per substitution: the original, an arrow, the result with only that feature on, and the glyph names beneath.</p>
+      <dl class="rows">
+        <div><dt>OpenType Substitutions</dt><dd>A tick box for each feature in the first ticked font. All are on to begin with; untick the ones you don’t need to keep the table short.</dd></div>
+        <div><dt>Columns</dt><dd>Five to begin with. Fewer columns leave room for long glyph names.</dd></div>
+        <div><dt>Off by default</dt><dd>Tick the proof in the list to include it. A large font fills many pages.</dd></div>
+      </dl>
+      <div class="note"><span class="label">Nothing listed</span>A font without substitutions gives the warning “Font has no GSUB substitutions”.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="page" data-part="Pages" data-title="Page setup">
+  <header class="head">
+    <h2>Page setup</h2>
+    <p class="lead">One page format for the whole document, chosen in the sidebar under <b class="ui">Output</b>. Margins are fixed; columns and their gap belong to each proof.</p>
+  </header>
+  <div class="split even">
+    <div class="pagefig">
+      <div id="page-svg"></div>
+    </div>
+    <div>
+      <span class="label">Try it</span>
+      <div class="ctl"><span>Format</span><select id="pg-format"></select><span></span></div>
+      <div class="ctl"><span>Columns</span><input type="range" id="pg-cols" min="1" max="6" value="2"><output id="pg-cols-out"></output></div>
+      <div class="ctl"><span>Column gap</span><input type="range" id="pg-gap" min="0" max="100" value="20"><output id="pg-gap-out"></output></div>
+      <dl class="rows" id="pg-facts" style="margin-top:14px"></dl>
+      <dl class="rows" style="margin-top:22px">
+        <div><dt>Formats</dt><dd>A3, A4, A5, Letter and Legal, each portrait and landscape, and an iPhone screen both ways. The app starts on A4 landscape.</dd></div>
+        <div><dt>Margins</dt><dd>50 pt at the top and bottom, 40 pt at the sides.</dd></div>
+        <div><dt>Columns</dt><dd>Equal widths. Right-to-left text fills the right-hand column first.</dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="split even">
+    <div>
+      <span class="label">The footer: point at a part</span>
+      <div class="footline">
+        <span data-name="Date and time" data-help="When this page was generated.">2026-12-01 22:56</span> | <span data-name="Font" data-help="The font’s name.">Litoral</span> | <span data-name="Proof, section, size, style" data-help="The proof’s name as it stands in your list, then the category if the proof has them, the size and the style.">Style Pairing - 9pt - Regular</span> &nbsp; &nbsp; &nbsp; <span data-name="Page number" data-help="Counted through the whole document.">1</span><br>
+        <span data-name="Features" data-help="Only what differs from the usual: features you switched on that are normally off, and normal ones you switched off.">OT Fea: ON: calt</span> | <span data-name="Line height" data-help="As set in the proof. Tracking is listed here too when it is not 0.">Line Height: 1.2</span> | <span data-name="Proof’s own note" data-help="Some proofs add a note: Style Pairing names the pair, Version Comparison names the old and new files.">Pairing: Regular + Bold</span>
+      </div>
+      <p class="foot-help" id="foot-help"></p>
+      <p style="font-size:15.5px">The footer makes a printed page explain itself months later. Turn it off with the toolbar’s footer button for clean pages.</p>
+    </div>
+    <div>
+      <figure class="fig"><div class="fig-label"><span>Baseline grid on</span></div><img src="img/proofs/baselines.png" alt="A text page with cyan baselines and magenta column frames" loading="lazy"></figure>
+      <p style="font-size:15.5px;margin-top:.8em">The toolbar’s <b class="ui">Baseline grid</b> button draws every baseline in cyan and every column frame in magenta, each numbered. Both are part of the PDF while the button is on.</p>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="preview" data-title="Preview">
+  <header class="head">
+    <h2>Preview</h2>
+    <p class="lead">The preview is the real document, redrawn as you work. Three views: pages, a grid, and two pages side by side.</p>
+  </header>
+  <div class="split even">
+    <div>
+      <figure class="fig win"><div class="fig-label"><span>Grid view</span></div><img src="img/ui/grid.webp" alt="Grid view: all pages as thumbnails with the proof name over each section" loading="lazy"></figure>
+      <p style="margin-top:.8em"><b>Grid view</b> shows every page small, with the proof’s name over the first page of each section. Click a page to open it in page view.</p>
+    </div>
+    <div>
+      <figure class="fig win"><div class="fig-label"><span>Compare view</span></div><img src="img/ui/compare.webp" alt="Compare view: two pages of the document side by side, each with its own page arrows" loading="lazy"></figure>
+      <p style="margin-top:.8em"><b>Compare view</b> puts two pages of the document next to each other. Each side has its own arrows and page count; they scroll and zoom together. A toolbar button, shown only in this view, switches between side by side and stacked.</p>
+    </div>
+  </div>
+  <div class="split even">
+    <div>
+      <span class="label">How it keeps up</span>
+      <svg class="diagram" viewBox="0 0 520 190" role="img" aria-label="Each proof is drawn separately; only the changed one is redrawn">
+        <g font-size="10">
+          <rect x="1" y="20" width="96" height="62" class="s"/><text x="9" y="38">CHARACTER</text><text x="9" y="52">OVERVIEW</text>
+          <rect x="106" y="20" width="96" height="62" class="s"/><text x="114" y="38">SPACING</text><text x="114" y="52">TEST</text>
+          <rect x="211" y="20" width="96" height="62" class="as"/><rect x="211" y="20" width="96" height="62" style="fill:var(--accent-soft)"/><text x="219" y="38" class="a">STRUCTURED</text><text x="219" y="52" class="a">TEXT</text><text x="219" y="72" class="a">REDRAWING</text>
+          <rect x="316" y="20" width="96" height="62" class="s"/><text x="324" y="38">CUSTOM</text><text x="324" y="52">TEXT</text>
+          <rect x="421" y="20" width="96" height="62" class="s"/><text x="429" y="38">STYLE</text><text x="429" y="52">COMPARISON</text>
+          <path d="M49 82V120H469V82M154 82V120M259 82V120M364 82V120M259 120V140" class="s"/>
+          <rect x="159" y="140" width="200" height="40" class="s"/><text x="259" y="164" text-anchor="middle">THE PREVIEW</text>
+        </g>
+      </svg>
+      <p style="margin-top:.8em">Each proof is drawn on its own. Change a setting and, a moment after you stop, only that proof is redrawn; its old pages stay on screen until the new ones are ready, and you stay on the page you were reading.</p>
+    </div>
+    <div>
+      <dl class="rows">
+        <div><dt>Zoom</dt><dd>10% to 800% with the toolbar, or pinch. <b class="ui">Fit to window</b> goes back to fitting the page.</dd></div>
+        <div><dt>Thumbnails</dt><dd>Follow the page you are on. Click one to go there.</dd></div>
+        <div><dt>No Fonts Loaded</dt><dd>Shown until a font is ticked.</dd></div>
+        <div><dt>Preview Not Ready</dt><dd>Shown while the first pages are drawn.</dd></div>
+        <div><dt>Diagnostics</dt><dd>The second tab of the settings panel lists what the last run reported, filtered by <b class="ui">All</b>, <b class="ui">Errors</b>, <b class="ui">Warnings</b> or <b class="ui">Debug</b>, each with the proof and font concerned. <b class="ui">Debug Mode</b> records more detail.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="output" data-title="Final PDF">
+  <header class="head">
+    <h2>The final PDF</h2>
+    <p class="lead">The preview is for working. <b class="ui">Generate Final PDF</b> writes the finished document to a file.</p>
+  </header>
+  <div class="split aside">
+    <div>
+      <figure class="fig narrow"><div class="fig-label"><span>Output and Generate</span></div><img src="img/ui/sidebar-output.webp" alt="The Output section with the folder choice, the page format menu, the Generate Final PDF button and the run summary" loading="lazy" style="max-width:250px"></figure>
+    </div>
+    <div>
+      <dl class="rows">
+        <div><dt>Where</dt><dd>On the Mac, <b class="ui">First font’s folder</b> saves beside the first font in the list; <b class="ui">Custom location</b> and <b class="ui">Browse…</b> choose another folder, which is remembered. On iPad the file goes into the app’s Documents folder: use the share button to send it or save it to Files.</dd></div>
+        <div><dt>File name</dt><dd><code>TypeProofing_</code> followed by the date and time, for example <code>TypeProofing_2026-12-01T22-56-09Z.pdf</code>. Earlier files are never overwritten.</dd></div>
+        <div><dt>While it runs</dt><dd>The sidebar shows the proof being set, a progress bar, the font count, and a <b class="ui">Cancel</b> button. The live preview pauses until it is done.</dd></div>
+        <div><dt>Out of date</dt><dd>Change anything after generating and the button turns orange with a warning sign: the file no longer matches what you see. Generate again.</dd></div>
+        <div><dt>Share</dt><dd>Shares the final PDF while it still matches your settings. Otherwise it shares the preview, which may have unfinished pages.</dd></div>
+      </dl>
+      <h4>The summary line</h4>
+      <p>Under the button, three counts: fonts, ticked proofs, and variable instances. Below them, the first thing worth knowing:</p>
+      <table><tbody>
+        <tr><td>“Variable font settings will generate … font instances.”</td><td>40 or more axis positions in total.</td></tr>
+        <tr><td>“… proof sections are enabled.”</td><td>12 or more ticked proofs.</td></tr>
+        <tr><td>“No output directory is available.”</td><td>No font is loaded yet and no custom folder is set.</td></tr>
+      </tbody></table>
+      <p style="font-size:15.5px;margin-top:.8em">The button is unavailable with no font ticked and while you are annotating on iPad.</p>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="ipad" data-part="iPad" data-title="On iPad">
+  <header class="head">
+    <h2>On iPad</h2>
+    <p class="lead">The iPad app has the same fonts, proofs and settings as the Mac. What differs is how you reach things, and that you can write on the pages.</p>
+  </header>
+  <div class="block">
+    <figure class="fig"><div class="fig-label"><span>Type Proofing on iPad</span><span>A proof with notes: its settings are locked</span></div><img src="img/ui/ipad.webp" alt="The iPad app in landscape: sidebar, a Character Overview page with two notes, and the settings panel with a lock banner" loading="lazy"></figure>
+  </div>
+  <div class="split even">
+    <div>
+      <span class="label">Panels and gestures</span>
+      <svg class="diagram" viewBox="0 0 520 250" role="img" aria-label="Edge gestures: drag in from the left edge for the sidebar, from the right edge for settings">
+        <rect x="20" y="10" width="480" height="230" rx="16" class="s"/>
+        <rect x="34" y="24" width="110" height="202" class="s"/><text x="46" y="44" font-size="10">SIDEBAR</text>
+        <rect x="376" y="24" width="110" height="202" class="s"/><text x="388" y="44" font-size="10">SETTINGS</text>
+        <rect x="158" y="24" width="204" height="202" class="s"/><text x="170" y="44" font-size="10">PREVIEW</text>
+        <rect x="20" y="60" width="10" height="130" class="a" opacity=".35"/><rect x="490" y="60" width="10" height="130" class="a" opacity=".35"/>
+        <path d="M26 125H110" class="as" marker-end="url(#arr2)"/><path d="M494 125H410" class="as" marker-end="url(#arr2)"/>
+        <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="a"/></marker></defs>
+        <text x="46" y="145" font-size="9" class="a">DRAG IN: SHOW</text><text x="388" y="145" font-size="9" class="a">DRAG IN: SHOW</text>
+        <text x="46" y="159" font-size="9">FLICK OUT: HIDE</text><text x="388" y="159" font-size="9">FLICK OUT: HIDE</text>
+      </svg>
+      <dl class="rows" style="margin-top:14px">
+        <div><dt>Show a panel</dt><dd>Drag inward from the left edge of the screen for the sidebar, from the right edge for the settings. Or use the first three toolbar buttons.</dd></div>
+        <div><dt>Hide a panel</dt><dd>Flick it quickly towards its edge.</dd></div>
+        <div><dt>Resize</dt><dd>Drag the small handle on the panel’s inner edge. Past its narrowest, the panel closes.</dd></div>
+      </dl>
+    </div>
+    <div>
+      <span class="label">What is where</span>
+      <dl class="rows">
+        <div><dt>Toolbar</dt><dd>Floats at the top of the preview with the same buttons as on the Mac, plus <b class="ui">Annotate</b> on iPadOS 18 and later.</dd></div>
+        <div><dt>Share and menu</dt><dd>Top right of the preview: the share button, and a ⋯ menu with <b class="ui">Import Settings…</b>, <b class="ui">Export Settings…</b>, <b class="ui">Reset Settings</b> and <b class="ui">Reset Fonts</b>.</dd></div>
+        <div><dt>Fonts</dt><dd>Added from Files: with <b class="ui">Add Fonts</b>, by dragging, or by opening a font file with Type Proofing.</dd></div>
+        <div><dt>Proof menu</dt><dd>Touch and hold a proof for Duplicate, Disable, Move and Delete.</dd></div>
+        <div><dt>The PDF</dt><dd>Saved inside the app. Share it to send it, print it or save it to Files.</dd></div>
+        <div><dt>Saving</dt><dd>Settings are saved whenever you leave the app.</dd></div>
+      </dl>
+      <div class="note"><span class="label">After reinstalling</span>iPadOS withdraws the app’s access to your font files when the app is reinstalled. The font list comes back empty; add the fonts again.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="annotations" data-title="Annotations">
+  <header class="head">
+    <h2>Annotations</h2>
+    <p class="lead">On iPad you can draw on proof pages with Apple Pencil and add typed notes. The marks stay with their page and go out with the shared PDF.</p>
+  </header>
+  <div class="split even">
+    <div>
+      <span class="label">Marking up</span>
+      <ol>
+        <li>Be in <b class="ui">Page view</b>. Annotation needs iPadOS 18 or later.</li>
+        <li>Tap <b class="ui">Annotate</b>, the pencil button in the toolbar. The tool picker appears.</li>
+        <li>Draw on any page that has finished drawing.</li>
+        <li>Tap the same button, now <b class="ui">Done annotating</b>, when you have finished.</li>
+      </ol>
+      <table>
+        <thead><tr><th>Tool</th><th>For</th></tr></thead>
+        <tbody>
+          <tr><td>Pen</td><td>Fine lines that swell with pressure. Starts black and as thin as it goes.</td></tr>
+          <tr><td>Monoline</td><td>A hairline of even width.</td></tr>
+          <tr><td>Marker</td><td>Broad strokes for highlighting.</td></tr>
+          <tr><td>Eraser</td><td>Removes whole strokes; it can be switched to rub out parts.</td></tr>
+          <tr><td>Lasso</td><td>Select strokes to move them.</td></tr>
+          <tr><td>Ruler</td><td>Straight lines.</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:15px;margin-top:.8em">Only tools whose ink can be kept as clean outlines are offered, so there is no pencil or crayon. Lines are drawn much finer than usual for PencilKit, to suit type.</p>
+    </div>
+    <div>
+      <span class="label">Typed notes</span>
+      <p>While annotating, tap <b class="ui">Add a note to this page</b>, the text-box button beside the pencil. A note appears in the middle of the page, ready for typing.</p>
+      <dl class="rows">
+        <div><dt>Select</dt><dd>Tap the note. It shows a dashed outline, four corner handles and an ✕.</dd></div>
+        <div><dt>Edit</dt><dd>Tap a selected note again.</dd></div>
+        <div><dt>Move</dt><dd>Drag it.</dd></div>
+        <div><dt>Resize</dt><dd>Drag a corner: the text re-flows at the same size.</dd></div>
+        <div><dt>Scale the type</dt><dd>Pinch the note.</dd></div>
+        <div><dt>Delete</dt><dd>Tap the ✕, or the bin in the bar above the keyboard. A note left empty is discarded.</dd></div>
+        <div><dt>The bar</dt><dd>Size from 4 to 72 pt, <b class="ui">Font</b>, four colours (red, blue, green, black), bin and <b class="ui">Done</b>. Notes start red at 12 pt.</dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="block">
+    <span class="label">Why settings lock</span>
+    <svg class="diagram" viewBox="0 0 1140 150" role="img" aria-label="A mark freezes its proof and locks fonts and page format until the marks are cleared">
+      <defs><marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="f"/></marker></defs>
+      <g font-size="11">
+        <rect x="1" y="14" width="240" height="112" class="s"/><text x="16" y="36">1 · YOU MARK A PAGE</text><text x="16" y="74" class="big" font-size="24">Ink or a note</text><text x="16" y="104">ON ANY PAGE OF A PROOF</text>
+        <line x1="246" y1="70" x2="294" y2="70" class="s" marker-end="url(#arr3)"/>
+        <rect x="300" y="14" width="240" height="112" class="as"/><text x="315" y="36" class="a">2 · THAT PROOF FREEZES</text><text x="315" y="74" class="big" font-size="24">Its settings lock</text><text x="315" y="104">IT IS NEVER REDRAWN</text>
+        <line x1="545" y1="70" x2="593" y2="70" class="s" marker-end="url(#arr3)"/>
+        <rect x="599" y="14" width="240" height="112" class="as"/><text x="614" y="36" class="a">3 · SO DO THE SHARED THINGS</text><text x="614" y="74" class="big" font-size="24">Fonts, axes, format</text><text x="614" y="104">BASELINE GRID · FOOTER</text>
+        <line x1="844" y1="70" x2="892" y2="70" class="s" marker-end="url(#arr3)"/>
+        <rect x="898" y="14" width="240" height="112" class="s"/><text x="913" y="36">4 · YOU CLEAR THE MARKS</text><text x="913" y="74" class="big" font-size="24">Everything unlocks</text><text x="913" y="104">ON ITS OWN</text>
+      </g>
+    </svg>
+    <p class="measure" style="margin-top:1em">A mark means something only where it was made. If the page under it changed, a circle round a letter would end up round another. So a proof with marks keeps its exact pages, and anything that could move them is locked: the font list and axes, the page format, the baseline grid and footer buttons, <b class="ui">Import Settings…</b> and <b class="ui">Reset Fonts</b>. Other proofs stay free: change, reorder, add or remove them, and the marked pages move along with their proof.</p>
+  </div>
+  <div class="split even">
+    <div>
+      <span class="label">What you see</span>
+      <dl class="rows">
+        <div><dt>Sidebar</dt><dd>A banner: “Settings locked. Annotated proofs keep their exact layout”, with <b class="ui">Clear All</b>.</dd></div>
+        <div><dt>Proof list</dt><dd>An orange padlock on each marked proof.</dd></div>
+        <div><dt>Settings</dt><dd>“Locked — this section has annotations”, with <b class="ui">Clear</b>, and every control dimmed.</dd></div>
+        <div><dt>Thumbnails, grid</dt><dd>A dot on each marked page.</dd></div>
+      </dl>
+      <p style="font-size:15.5px;margin-top:.8em">Open the same set-up on the Mac and the padlocks and dots are there too.</p>
+    </div>
+    <div>
+      <span class="label">Clearing and sharing</span>
+      <dl class="rows">
+        <div><dt>One proof</dt><dd><b class="ui">Clear</b> in its settings, or <b class="ui">Clear Annotations</b> in its menu. Erasing the last mark by hand unlocks it too.</dd></div>
+        <div><dt>Everything</dt><dd><b class="ui">Clear All</b> in the sidebar banner.</dd></div>
+        <div><dt>Deleting</dt><dd>Deleting a marked proof asks first, since its marks go with it. A duplicate starts clean.</dd></div>
+        <div><dt>Sharing</dt><dd>With marks on any page, the share button makes <code>Annotated Proof.pdf</code>: the pages with your ink as sharp outlines and your notes as real text, fixed in place.</dd></div>
+        <div><dt>Kept where</dt><dd>With the app, on that iPad. Marks are not part of an exported settings file.</dd></div>
+      </dl>
+      <div class="note"><span class="label">Careful</span><b class="ui">Reset Settings</b> is always available, and it discards every annotation along with the settings. Clearing cannot be undone.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="files" data-part="Reference" data-title="Settings files">
+  <header class="head">
+    <h2>Saving a set-up</h2>
+    <p class="lead">There is nothing to save by hand. The app writes your set-up down a few seconds after each change and picks it up at the next launch.</p>
+  </header>
+  <div class="split even">
+    <div>
+      <span class="label">What is remembered</span>
+      <ul>
+        <li>The fonts, their order, which are ticked, and how they are sorted</li>
+        <li>Axis positions of every variable font</li>
+        <li>The proof list: names, order, which are ticked</li>
+        <li>Every setting of every proof, your texts included</li>
+        <li>Page format, baseline grid, footer</li>
+        <li>The output folder</li>
+      </ul>
+      <p>Panel sizes, the zoom and the selected proof start fresh each time.</p>
+      <dl class="rows">
+        <div><dt>On the Mac</dt><dd><code>~/Library/Application Support/TypeProofing/prefs.json</code></dd></div>
+        <div><dt>Annotations</dt><dd><code>annotations.json</code> beside it, on the iPad that made them.</dd></div>
+      </dl>
+    </div>
+    <div>
+      <span class="label">The four commands</span>
+      <p>On the Mac they are in the <b class="ui">File</b> menu. On iPad they are in the ⋯ menu at the top right of the preview, and in the menu bar with a keyboard attached.</p>
+      <table><tbody>
+        <tr><td><b class="ui">Export Settings…</b></td><td>Saves the whole set-up as a file, named “TypeProofing Settings” unless you change it. Keep one per project, or send it to a colleague.</td></tr>
+        <tr><td><b class="ui">Import Settings…</b></td><td>Replaces the current set-up with a saved one. Fonts are opened from where the file says they are; any that can’t be found are left out.</td></tr>
+        <tr><td><b class="ui">Reset Settings</b></td><td>Back to the standard proof list with default settings, every proof unticked, A4 landscape, footer on. Your fonts stay. Annotations are discarded.</td></tr>
+        <tr><td><b class="ui">Reset Fonts</b></td><td>Empties the font list, with its axis positions and sorting.</td></tr>
+      </tbody></table>
+      <div class="note"><span class="label">With annotations</span><b class="ui">Import Settings…</b> and <b class="ui">Reset Fonts</b> are unavailable while any proof has marks. Clear them first, or use <b class="ui">Reset Settings</b>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="trouble" data-title="Troubleshooting">
+  <header class="head">
+    <h2>If something looks wrong</h2>
+    <p class="lead">Most surprises have a short explanation. The <b class="ui">Diagnostics</b> tab of the settings panel usually names it.</p>
+  </header>
+  <div class="block">
+    <table>
+      <thead><tr><th style="width:36%">What you see</th><th>Why, and what to do</th></tr></thead>
+      <tbody>
+        <tr><td>The Arabic proofs are not in the list</td><td>No loaded font supports Arabic. They return when one is loaded.</td></tr>
+        <tr><td>A font I added is gone after reopening</td><td>Its file was moved, renamed or deleted, or, on iPad, the app was reinstalled. Add it again.</td></tr>
+        <tr><td>A proof’s settings are all dimmed</td><td>It has annotations. Clear them with <b class="ui">Clear</b> in the banner above the settings.</td></tr>
+        <tr><td>I can’t add fonts, or change the page format</td><td>Some proof has annotations, which locks fonts and format. <b class="ui">Clear All</b> in the sidebar unlocks them.</td></tr>
+        <tr><td>A proof is missing from the document</td><td>It is unticked, or it had nothing to show: the Diagnostics tab says which.</td></tr>
+        <tr><td>Characters are missing from a page</td><td>The font doesn’t have them. Proofs use only what the font contains; in Style Comparison, <b class="ui">Show fallback glyphs</b> makes the gaps visible.</td></tr>
+        <tr><td>Style Comparison: “Requires at least 2 styles”</td><td>Load a second font or a variable font, or tick more styles in the proof’s list.</td></tr>
+        <tr><td>Version Comparison shows nothing</td><td>Choose the old font under <b class="ui">Baseline Font (old version)</b>. If the message is “Baseline font file not found”, the old file has moved: browse for it again.</td></tr>
+        <tr><td>“Text does not fit the column layout — output truncated”</td><td>Version Comparison keeps to the pages the old font filled. Shorten the text, reduce the size or add columns.</td></tr>
+        <tr><td>Custom Text: “No content generated”</td><td>Every style is unticked under <b class="ui">Fonts &amp; Styles</b>, or the text box is empty.</td></tr>
+        <tr><td>Bold or italic markup does nothing</td><td>There is no matching font: load the family’s Bold or Italic, or use a variable font with the right axis.</td></tr>
+        <tr><td><b class="ui">Generate Final PDF</b> is orange</td><td>The last file no longer matches the settings. Generate again.</td></tr>
+        <tr><td><b class="ui">Generate Final PDF</b> is dimmed</td><td>No font is ticked, a run is in progress, or you are in the middle of annotating.</td></tr>
+        <tr><td><b class="ui">Annotate</b> is missing on iPad</td><td>It needs iPadOS 18 or later, and page view.</td></tr>
+        <tr><td>A page won’t take ink</td><td>It is still being drawn. Wait for the finished page.</td></tr>
+        <tr><td>Wikipedia finds nothing in my language</td><td>That edition may have no article on the subject: try another title, or <b class="ui">Random</b>.</td></tr>
+        <tr><td>The document is enormous</td><td>Pages multiply: styles × proofs. Untick fonts or proofs, remove axis positions, or untick the Accented category.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="cells">
+    <div><span class="label">Made by</span><p>Dogray Type Foundry<br><a href="https://www.dograytype.com">dograytype.com</a></p></div>
+    <div><span class="label">Requires</span><p>macOS 13 or later<br>iPadOS 17 or later (18 for annotations)</p></div>
+    <div><span class="label">Texts</span><p>Word lists from WordSiv. Articles from Wikipedia, CC BY-SA 4.0.</p></div>
+    <div><span class="label">Typefaces</span><p>Proofs and screens show Litoral. The manual is set in Sets Grotesk and Baila. All by Dogray Type Foundry.</p></div>
+  </div>
+</section>
+
+</main>
+
+<div class="lightbox" id="lightbox" aria-hidden="true"><img alt=""><p></p></div>
+<script src="manual.js"></script>
+</body>
+</html>
